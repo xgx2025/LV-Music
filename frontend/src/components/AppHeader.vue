@@ -5,6 +5,7 @@ import { useSessionStore } from "../stores/session";
 import { usePlayerStore } from "../stores/player";
 import { coverUrl } from "../api/legacy";
 import AppIcon from "./AppIcon.vue";
+import BrandLogo from "./BrandLogo.vue";
 const emit = defineEmits<{ search: [keyword: string] }>();
 const route = useRoute(), session = useSessionStore(), player = usePlayerStore();
 const keyword = ref(""), accountMenu = ref<HTMLDetailsElement>();
@@ -24,7 +25,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', outside); document
 <template>
   <header class="site-header">
     <div class="site-header-inner">
-      <RouterLink class="site-brand" to="/" aria-label="律动音乐首页"><span class="site-brand-mark"><AppIcon name="music" /></span><span>律动<span class="site-brand-caption">音乐，与你有关</span></span></RouterLink>
+      <RouterLink class="site-brand" to="/" aria-label="律动音乐首页"><span class="site-brand-mark"><BrandLogo /></span><span>律动<span class="site-brand-caption">音乐，与你有关</span></span></RouterLink>
       <nav class="site-primary-nav" aria-label="主导航">
         <RouterLink to="/" :class="{ selected: route.path === '/' }">发现音乐</RouterLink>
         <RouterLink to="/qq-playlists" :class="{ selected: libraryActive }">我的音乐</RouterLink>
@@ -50,8 +51,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', outside); document
 .site-header { position: fixed; inset: 0 0 auto; z-index: 30; height: 82px; border-bottom: 1px solid #dce3ed80; background: #f9faf8ed; backdrop-filter: blur(24px); color: #243249; }
 .site-header-inner { max-width: 1380px; height: 100%; margin: auto; padding: 0 40px; display: flex; align-items: center; gap: 40px; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 23px; font-weight: 750; letter-spacing: -.04em; }
-.site-brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: #233eaa; color: #fff; font-size: 19px; }
-.site-brand-mark .app-icon { margin: 0; }
+.site-brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; }
 .site-brand-caption { display: block; margin-top: 2px; color: #8a929f; font-size: 9px; font-weight: 400; letter-spacing: .08em; }
 .site-primary-nav { display: flex; width: auto; order: initial; gap: 28px; overflow: visible; padding: 0; justify-content: start; }
 .site-primary-nav a { display: flex; height: 82px; align-items: center; position: relative; padding: 0; color: #7a8493; font-size: 14px; font-weight: 500; border: 0; }

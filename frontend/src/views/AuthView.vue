@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from "../components/AppIcon.vue";
+import BrandLogo from "../components/BrandLogo.vue";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSessionStore } from "../stores/session";
@@ -59,7 +60,7 @@ async function submit() {
 </script>
 <template>
   <section class="auth-page">
-    <div class="auth-brand"><span class="brand-mark" aria-hidden="true"><AppIcon name="music" /></span><h1>律动</h1><p>沉浸式音乐体验</p></div>
+    <div class="auth-brand"><span class="brand-mark" aria-hidden="true"><BrandLogo /></span><h1>律动</h1><p>沉浸式音乐体验</p></div>
     <div class="auth-card">
       <h2 v-if="mode !== 'login'">{{ title }}</h2>
       <p v-if="route.query.completed" class="notice" role="status">{{ route.query.completed === 'register' ? '注册成功，请登录' : '密码已重置，请重新登录' }}</p>
