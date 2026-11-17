@@ -47,7 +47,7 @@ async function submit() {
       </div>
       <p class="subtle">材料仅用于音乐人身份审核，每张图片不超过3MB。</p>
       <label class="checkbox-label"><input :disabled="busy" v-model="termsAccepted" type="checkbox" required /><span>我已确认资料真实，同意提交身份材料用于审核，并已阅读和同意<RouterLink to="/agreements/musician" target="_blank" rel="noopener">《音乐人服务协议》</RouterLink>和<RouterLink to="/agreements/musician-privacy" target="_blank" rel="noopener">《隐私政策》</RouterLink></span></label>
-      <button type="submit" class="orange-button" :disabled="busy || readingImages"><AppIcon :name="busy ? 'spinner' : 'send'" />{{ busy ? '提交中…' : '提交申请' }}</button>
+      <button type="submit" class="orange-button" :aria-busy="busy" :disabled="busy || readingImages"><AppIcon :name="busy ? 'spinner' : 'send'" />{{ busy ? '提交中…' : '提交申请' }}</button>
     </form>
     <button v-else @click="load">重新查询资格</button>
     <p><RouterLink to="/profile">返回个人中心</RouterLink></p>

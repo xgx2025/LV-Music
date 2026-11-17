@@ -1,5 +1,5 @@
-/* Visual baseline: src/main/webapp/home.html and search.html.
-   Keep the original blue/green glass theme. Style changes need user approval. */
+/* Legacy page structure and specialized controls.
+   Shared colors, surfaces and interaction states are defined in ui.css. */
 :root {
   font-family: Inter, sans-serif;
   color: #1f2937;
@@ -274,7 +274,6 @@ nav a { font-size: 13px; }
   nav { order: 3; justify-content: start; overflow-x: auto; padding-bottom: 4px; }
   nav a { font-size: 13px; }
   .main-column { padding-top: 188px; }
-  .app-shell:not(.auth-layout):not(:has(#header-search form)) .main-column { padding-top: 132px; }
   .auth-layout .main-column { padding-top: 32px; }
   .profile-card, .auth-card { padding: 24px; }
   .profile-identity { flex-direction: column; text-align: center; }
@@ -471,7 +470,6 @@ nav { gap: 18px; }
   #header-search { min-width: 0; order: 2; flex-basis: 100%; }
   nav { justify-content: start; gap: 18px; }
   .main-column { padding-top: 188px; }
-  .app-shell:not(.auth-layout):not(:has(#header-search form)) .main-column { padding-top: 132px; }
   .auth-layout .main-column { padding-top: 32px; }
   .song-row { display: flex; }
   .song-actions { max-width: none; flex-wrap: wrap; width: 108px; gap: 4px; }

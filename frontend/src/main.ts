@@ -7,6 +7,7 @@ import QueueView from "./views/QueueView.vue";
 import { useSessionStore } from "./stores/session";
 import "font-awesome/css/font-awesome.css";
 import "./style.css";
+import "./ui.css";
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),
@@ -20,12 +21,12 @@ const router = createRouter({
       ["musician", "musicianAgreement.html", "音乐人服务协议"],
       ["musician-privacy", "privacyPolicy.html", "音乐人隐私政策"],
     ].map(([kind, legacy, title]) => ({ path: `/agreements/${kind}`, alias: `/static/agreement/${legacy}`,
-      component: () => import("./views/AgreementView.vue"), props: { kind }, meta: { public: true, dark: true, title } })),
-    { path: "/login", component: () => import("./views/AuthView.vue"), meta: { public: true, dark: true, authLayout: true, title: "登录" } },
-    { path: "/register", component: () => import("./views/AuthView.vue"), meta: { public: true, dark: true, authLayout: true, title: "注册" } },
-    { path: "/password-reset", component: () => import("./views/AuthView.vue"), meta: { public: true, dark: true, authLayout: true, title: "重置密码" } },
-    { path: "/profile", alias: "/user-profile.html", component: () => import("./views/ProfileView.vue"), meta: { dark: true, title: "个人中心" } },
-    { path: "/musician", component: () => import("./views/MusicianView.vue"), meta: { dark: true, title: "音乐人申请" } },
+      component: () => import("./views/AgreementView.vue"), props: { kind }, meta: { public: true, title } })),
+    { path: "/login", component: () => import("./views/AuthView.vue"), meta: { public: true, authLayout: true, title: "登录" } },
+    { path: "/register", component: () => import("./views/AuthView.vue"), meta: { public: true, authLayout: true, title: "注册" } },
+    { path: "/password-reset", component: () => import("./views/AuthView.vue"), meta: { public: true, authLayout: true, title: "重置密码" } },
+    { path: "/profile", alias: "/user-profile.html", component: () => import("./views/ProfileView.vue"), meta: { profileGlass: true, title: "个人中心" } },
+    { path: "/musician", component: () => import("./views/MusicianView.vue"), meta: { title: "音乐人申请" } },
     { path: "/upload", alias: "/upload-music.html", component: () => import("./views/UploadView.vue"), meta: { title: "上传音乐" } },
     { path: "/favorites", component: () => import("./views/FavoritesView.vue"), meta: { title: "我的收藏" } },
     { path: "/qq-playlists", component: () => import("./views/QqPlaylistsView.vue"), meta: { title: "QQ 歌单" } },

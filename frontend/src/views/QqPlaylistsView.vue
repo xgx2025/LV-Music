@@ -248,3 +248,26 @@ onBeforeUnmount(() => { disposed = true; lifetime.abort(); queueRequest?.abort()
 .qq-library-detail :deep(.song-actions) { width: auto; }
 @media(max-width: 480px) { .qq-library-heading h1 { font-size: 30px; } .qq-library-steps { gap: 10px; } }
 </style>
+
+<style scoped>
+.qq-library-heading h1 { font-size: clamp(28px, 3vw, 38px); }
+.qq-library-sidebar { background: #eef3f2; border-color: #dde7e5; }
+.qq-library-tabs button, .qq-source-filters button { min-height: 40px; }
+.qq-source-filters button { font-size: 12px; }
+.qq-library-list-heading button { min-height: 40px; }
+.qq-detail-actions button { min-height: 44px; }
+.qq-library-detail :deep(.song-actions button) { min-height: 40px; }
+.qq-remove-import { min-height: 40px; color: #ad3c4d; }
+@media (min-width: 901px) and (max-width: 1150px) {
+  .qq-library-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 16px; }
+  .qq-library-detail { padding: 20px; }
+  .qq-library-detail :deep(.song-row) { grid-template-columns: 20px 40px minmax(0, 1fr) auto; gap: 12px; padding-inline: 12px; }
+  .qq-library-detail :deep(.song-album), .qq-library-detail :deep(.song-duration) { display: none; }
+}
+@media(max-width: 640px) {
+  .qq-library-detail :deep(.song-row) { display: flex; padding-inline: 0; gap: 10px; }
+  .qq-library-detail :deep(.song-actions) { flex-wrap: nowrap; }
+  .qq-library-detail :deep(.song-actions button) { min-height: 44px; }
+  .qq-library-sidebar { max-height: 300px; }
+}
+</style>

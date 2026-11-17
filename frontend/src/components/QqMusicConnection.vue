@@ -117,7 +117,7 @@ onBeforeUnmount(() => { disposed = true; stopTask(); });
       <RouterLink v-if="connection?.connected" class="primary" to="/qq-playlists">管理 QQ 歌单</RouterLink>
       <button v-if="error" :disabled="busy || loading" @click="loadStatus">重试查询</button>
       <button v-if="connection?.configured && !connection.connected" class="primary" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : connection.needsReconnect ? '重新连接' : '连接账号' }}</button>
-      <button v-if="connection?.connected || connection?.needsReconnect" :disabled="busy || loading" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
+      <button v-if="connection?.connected || connection?.needsReconnect" class="danger-button" :disabled="busy || loading" :aria-busy="busy" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
     </div>
     <dialog ref="dialog" class="qq-dialog" aria-labelledby="qq-dialog-title" @cancel.prevent="closeDialog" @close="(task || qrBusy) && stopTask()">
       <button class="dialog-close" type="button" aria-label="关闭 QQ 音乐连接" @click="closeDialog">×</button>

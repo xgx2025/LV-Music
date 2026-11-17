@@ -153,3 +153,36 @@ onBeforeUnmount(() => { generation++; controller.abort(); });
 @media(max-width: 480px) { .home-intro { margin-bottom: 24px; } .home-intro h1 { font-size: 25px; } .home-intro p { font-size: 12px; line-height: 1.8; } .daily-feature { padding: 24px; min-height: 290px; border-radius: 16px; } .daily-copy { width: 66%; } .daily-copy h2 { font-size: 25px; margin-block: 18px 12px; } .daily-copy p { font-size: 11px; } .daily-source { max-width: 190px; line-height: 1.8; font-size: 8px; } .daily-artwork { width: 29%; right: 4%; } .daily-artwork-caption { display: none; } .home-section-heading h2 { font-size: 19px; } .home-section-heading { margin-top: 30px; } .home-playlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; } .home-playlist-card:nth-child(n+5) { display: none; } .home-playlist-card h3 { font-size: 12px; } .home-daily-songs :deep(.song-row) { padding: 14px 12px; gap: 10px; } .home-source-note { font-size: 9px; line-height: 1.8; } }
 @media(prefers-reduced-motion: reduce) { .home-card-skeleton { animation: none; } .home-playlist-art :deep(.cover-art) { transition: none; } }
 </style>
+
+<style scoped>
+.home-intro p { font-size: 14px; }
+.daily-feature { background: linear-gradient(115deg, #233b54, #2f555b); }
+.daily-play { min-height: 46px; padding: 12px 23px; font-size: 13px; border-radius: 10px; box-shadow: 0 4px 14px #102d4530; }
+.daily-play:hover:not(:disabled) { color: #1f4348; background: #e5f5ef; }
+.daily-source { color: #b1c6cf; font-size: 10px; }
+.home-personal-space { background: #eaf1ef; border-color: #e0e9e5; }
+.home-personal-space > p, .home-personal-space small { font-size: 12px; }
+.home-personal-space strong { font-size: 14px; }
+.home-personal-space > a:not(.home-account-link) { border-radius: 10px; padding: 12px 8px; margin-inline: -8px; }
+.home-personal-space > a:not(.home-account-link):hover { background: #ffffffa0; }
+.home-account-link { min-height: 40px; padding-block: 10px; color: #426b72; font-size: 12px; }
+.home-section-heading > a, .home-section-heading > button { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 10px; border-radius: 9px; font-size: 13px; }
+.home-section-heading > a:hover, .home-section-heading > button:hover { background: #eaf0f5; }
+.home-playlist-card { min-width: 0; border-radius: 12px; }
+.home-playlist-card:focus-visible { outline-offset: 6px; }
+.home-daily-songs :deep(.song-title strong) { font-size: 14px; }
+.home-daily-songs :deep(.song-title small) { font-size: 12px; }
+.home-daily-songs :deep(.song-actions button) { min-width: 40px; min-height: 40px; font-size: 12px; color: #48638d; background: #f4f7fc; }
+.home-daily-songs :deep(.song-actions button:hover:not(:disabled)) { background: #e5edfc; border-color: #bed0ee; color: #294ec7; }
+.home-error { color: #95515b; }
+.home-error button { min-height: 40px; font-size: 12px; }
+@media(max-width: 480px) {
+  .daily-source { font-size: 10px; }
+  .daily-artwork { right: 2%; width: 26%; }
+  .home-section-heading { gap: 6px; }
+  .home-section-heading h2 { font-size: 18px; }
+  .home-section-heading > a, .home-section-heading > button { font-size: 12px; padding-inline: 4px; }
+  .home-daily-songs :deep(.song-actions button) { min-height: 44px; }
+  .home-daily-songs :deep(.song-row) { padding-inline: 10px; }
+}
+</style>

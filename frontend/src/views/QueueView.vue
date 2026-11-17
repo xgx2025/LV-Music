@@ -12,7 +12,7 @@ const player = usePlayerStore();
       <h2>
         播放队列 <span class="count">{{ player.queue.length }}</span>
       </h2>
-      <button :disabled="!player.queue.length" @click="player.clear">
+      <button class="danger-button" :disabled="!player.queue.length" @click="player.clear">
         清空队列
       </button>
     </div>
@@ -42,7 +42,7 @@ const player = usePlayerStore();
           @click="player.select(i)"
         >
           播放</button
-        ><button
+        ><button class="danger-button"
           :aria-label="`移除 ${song.songName}`"
           @click="player.remove(i)"
         >

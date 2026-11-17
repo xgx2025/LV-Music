@@ -53,7 +53,7 @@ async function submit() {
         <label class="upload-file"><span class="field-label"><AppIcon name="file" />歌词文件（可选，最大512KB）</span><input type="file" accept=".lrc,.txt" @change="file($event, 'lyric')" /></label>
         <img v-if="coverPreview" :src="coverPreview" class="upload-cover-preview" alt="上传封面预览" />
         <label class="checkbox-label"><input type="checkbox" required />我确认拥有该作品的上传和分享权利</label>
-        <button class="primary" type="submit"><AppIcon :name="busy ? 'spinner' : 'upload'" />{{ busy ? '上传中…' : '上传音乐' }}</button>
+        <button class="primary" :aria-busy="busy" type="submit"><AppIcon :name="busy ? 'spinner' : 'upload'" />{{ busy ? '上传中…' : '上传音乐' }}</button>
       </fieldset>
     </form><button v-else @click="load">查询上传资格</button>
   </section>

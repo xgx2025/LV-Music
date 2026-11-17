@@ -61,7 +61,10 @@ onBeforeUnmount(() => { document.removeEventListener('click', outside); document
 .site-search:focus-within { outline: 2px solid #4664bd50; }
 .site-search > .app-icon { margin: 0; font-size: 13px; }
 .site-search input { width: 100%; min-width: 0; height: 38px; border: 0; background: transparent; outline: 0; color: #243249; font-size: 12px; }
-.site-search button { display: none; }
+.site-search button { display: grid; place-items: center; min-width: 36px; min-height: 36px; padding: 0; margin-right: -10px; border: 0; border-radius: 8px; background: transparent; color: #647087; }
+.site-search button:hover { color: #294ec7; background: #e4eafa; }
+.site-search button .app-icon { margin: 0; }
+.site-search > .app-icon { display: none; }
 .site-header-tools { display: flex; align-items: center; gap: 22px; }
 .site-queue { display: flex; align-items: center; justify-content: center; position: relative; width: 34px; height: 38px; color: #647087; }
 .site-queue .app-icon { margin: 0; font-size: 18px; }
@@ -69,6 +72,10 @@ onBeforeUnmount(() => { document.removeEventListener('click', outside); document
 .site-account { position: relative; }
 .site-account summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: #59657a; font-size: 12px; white-space: nowrap; }
 .site-account summary::-webkit-details-marker { display: none; }
+.site-account summary { min-height: 44px; border-radius: 10px; padding-inline: 4px; }
+.site-account summary:hover { background: #edf2f7; }
+.site-queue { width: 40px; height: 44px; border-radius: 10px; }
+.site-queue:hover { background: #edf2f7; color: #294ec7; }
 .site-account summary > .app-icon { margin: 0; font-size: 9px; transition: transform .2s; }
 .site-account[open] summary > .app-icon { transform: rotate(180deg); }
 .site-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e5eaf5; color: #40598e; font-weight: 600; overflow: hidden; }
