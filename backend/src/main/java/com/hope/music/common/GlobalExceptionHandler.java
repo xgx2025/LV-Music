@@ -1,6 +1,5 @@
 package com.hope.music.common;
 
-import com.hope.music.search.controller.SearchController.LegacyResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;

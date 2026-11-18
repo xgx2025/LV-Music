@@ -9,10 +9,11 @@ import java.io.IOException;
 
 /** Only allowlisted public artwork and lyrics can be served, never audio or identity documents. */
 @RestController
+@RequestMapping("/api/v1/assets")
 public class AssetController {
     private final FileStorageService storage;
     public AssetController(FileStorageService storage) { this.storage=storage; }
-    @GetMapping("/api/v1/assets/{*path}")
+    @GetMapping("/{*path}")
     public ResponseEntity<?> asset(@PathVariable String path) throws IOException {
         String relative=path.replaceFirst("^/", "");
         try {

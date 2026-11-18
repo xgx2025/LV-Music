@@ -7,12 +7,13 @@ import org.springframework.web.bind.annotation.*;
 
 /** Authenticated lyric-based recognition retaining the original feature semantics. */
 @RestController
+@RequestMapping("/api/v1/recognition")
 public class RecognitionController {
     private final RecognitionService service;
     private final SessionService session;
     public RecognitionController(RecognitionService service,SessionService session) { this.service=service;this.session=session; }
     public record RecognitionDTO(String text) { }
-    @PostMapping("/api/v1/recognition")
+    @PostMapping
     public ResponseEntity<Object> recognize(@RequestHeader(value="Authorization",required=false) String auth,@RequestBody RecognitionDTO body) {
         session.identity(auth);return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.recognize(body.text()));
     }
