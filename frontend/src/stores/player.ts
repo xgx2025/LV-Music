@@ -54,7 +54,7 @@ export const usePlayerStore = defineStore("player", () => {
   });
   engine.audio.addEventListener("playing", () => {
     playing.value = true;
-    message.value = preview.value ? "当前播放为 QQ 音乐试听片段" : "";
+    message.value = preview.value ? "当前播放为试听片段" : "";
   });
   engine.audio.addEventListener("pause", () => {
     playing.value = false;

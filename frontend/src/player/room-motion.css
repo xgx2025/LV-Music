@@ -25,7 +25,7 @@
 .album-change-leave-to { opacity: 0; transform: translateX(-8px) rotate(-.6deg); filter: blur(2px); }
 .room-stage { transition: grid-template-columns .75s var(--room-ease), gap .6s var(--room-ease); }
 .album-column { transition: max-width .75s var(--room-ease); }
-.room-header-note, .album-overline, .room-source, .album-name { transition: opacity .7s; }
+.room-header-note, .album-overline, .album-name { transition: opacity .7s; }
 .is-focused .room-header-note { opacity: .35; }
 
 /* A small playback indicator, deliberately rhythmic rather than a fake spectrum. */

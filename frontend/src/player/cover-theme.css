@@ -21,8 +21,7 @@
 .listening-player.is-expanded .album-caption h1 { color: var(--cover-lyric); transition: color .3s; }
 .listening-player.is-expanded .album-caption p { color: var(--cover-near); }
 .listening-player.is-expanded .album-name,
-.listening-player.is-expanded .lyric-bottom-note,
-.listening-player.is-expanded .room-source { color: var(--cover-muted); }
+.listening-player.is-expanded .lyric-bottom-note { color: var(--cover-muted); }
 .listening-player.is-expanded .album-actions a:hover,
 .listening-player.is-expanded .album-actions .favorite-control > button:hover { color: var(--room-accent); }
 .listening-player.is-expanded .listening-message { color: var(--cover-lyric); }

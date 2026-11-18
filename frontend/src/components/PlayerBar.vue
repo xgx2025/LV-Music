@@ -8,6 +8,7 @@ import { coverUrl } from "../api/legacy";
 import { songKey } from "../types";
 import AppIcon from "./AppIcon.vue";
 import CoverArt from "./CoverArt.vue";
+import AlbumSleeve from "./AlbumSleeve.vue";
 import FavoriteButton from "./FavoriteButton.vue";
 import LyricsPanel from "./LyricsPanel.vue";
 import PlayerControls from "./PlayerControls.vue";
@@ -32,16 +33,6 @@ const artist = computed(() => p.current?.singers.map(s => s.name).join(' / ') ||
 const trackKey = computed(() => p.current ? songKey(p.current) : 'empty');
 const pageHidden = ref(false);
 function updateVisibility() { pageHidden.value = document.hidden; }
-function moveSleeve(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || reduced()) return;
-  const element = event.currentTarget as HTMLElement, rect = element.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width, y = (event.clientY - rect.top) / rect.height;
-  element.style.setProperty('--tilt-x', `${(y - .5) * -5}deg`);
-  element.style.setProperty('--tilt-y', `${(x - .5) * 5}deg`);
-  element.style.setProperty('--shine-x', `${x * 100}%`);
-  element.style.setProperty('--shine-y', `${y * 100}%`);
-}
-function resetSleeve(event: PointerEvent) { const style = (event.currentTarget as HTMLElement).style; style.setProperty('--tilt-x', '0deg'); style.setProperty('--tilt-y', '0deg'); }
 const loginLink = computed(() => ({ path: '/login', query: { redirect: route.fullPath } }));
 let returnFocus: HTMLElement | null = null, coverAnimation: Animation | undefined;
 let inertElements: { element: HTMLElement; inert: boolean }[] = [];
@@ -124,15 +115,10 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
         <main class="room-stage" :class="{ 'mobile-lyrics': mobileView === 'lyrics' }" @touchstart.passive="slideStart" @touchend.passive="slideEnd" @touchcancel="horizontalStart = undefined">
           <div class="album-column">
             <div class="album-overline"><span><span class="session-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ p.busy ? '正在准备' : p.playing ? '正在聆听' : '等待旋律' }}</span><span>NO. {{ String(p.index + 1).padStart(2, '0') }}</span></div>
-            <div class="album-frame" @pointermove="moveSleeve" @pointerleave="resetSleeve">
-              <div class="record-air" aria-hidden="true"><span></span><span></span></div><div class="record-carriage"><div class="album-record" aria-hidden="true"><div class="record-label"><CoverArt :path="p.current?.coverUrl" :name="p.current?.songName" /><span></span></div></div></div>
-              <Transition name="album-change" mode="out-in"><button :key="trackKey" class="album-art" :aria-label="p.busy ? '取消准备' : p.playing ? '暂停当前歌曲' : '播放当前歌曲'" :disabled="!p.queue.length" @click="p.toggle()"><CoverArt :path="p.current?.coverUrl" :name="p.current?.songName" /><span class="album-hover" aria-hidden="true"><AppIcon :name="p.busy ? 'stop' : p.playing ? 'pause' : 'play'" /></span></button></Transition>
-              <div class="sleeve-highlight" aria-hidden="true"></div>
-              <div class="album-underlight" aria-hidden="true"></div>
-            </div>
+            <AlbumSleeve :track-key="trackKey" :cover="p.current?.coverUrl" :name="p.current?.songName" :playing="p.playing" :busy="p.busy" :disabled="!p.queue.length" @toggle="p.toggle()" />
             <div class="album-imprint" aria-hidden="true"><span>SIDE A</span><span class="imprint-rule"></span><span>{{ p.current?.duration || 'YOUR PRIVATE SESSION' }}</span></div>
             <Transition name="track-change" mode="out-in"><div :key="trackKey" class="album-caption"><h1>{{ p.current?.songName || '下一首，留给你选择' }}</h1><p>{{ artist }}</p><span class="album-name">{{ p.current?.albumName || '属于你的片刻' }}</span></div></Transition>
-            <div class="album-actions"><FavoriteButton v-if="p.current && p.current.provider !== 'qq'" :song-id="p.current.songId" /><RouterLink v-if="p.current && p.current.provider !== 'qq'" :to="`/song/${p.current.songId}`">歌曲详情</RouterLink><RouterLink v-if="!p.current" to="/">发现音乐</RouterLink><span class="room-source">{{ p.current?.provider === 'qq' ? p.preview ? 'QQ 音乐 · 试听片段' : 'QQ 音乐' : '律动音乐' }}</span></div>
+            <div v-if="!p.current || p.current.provider !== 'qq'" class="album-actions"><FavoriteButton v-if="p.current && p.current.provider !== 'qq'" :song-id="p.current.songId" /><RouterLink v-if="p.current && p.current.provider !== 'qq'" :to="`/song/${p.current.songId}`">歌曲详情</RouterLink><RouterLink v-if="!p.current" to="/">发现音乐</RouterLink></div>
           </div>
           <div class="room-lyric-column"><div class="lyric-section-label"><span class="lyric-label-title">随歌而行 <small>THE LYRICS</small></span></div><div class="room-lyrics-container"><LyricsPanel immersive :path="p.current?.lyricUrl" :qq-song-id="p.current?.provider === 'qq' ? p.current.providerSongId : undefined" /></div><div class="lyric-bottom-note"><span v-if="p.busy || p.playing" class="lyric-live"><i :class="{ active: p.playing }"></i>{{ p.busy ? '正在准备音乐' : '此刻正在唱' }}</span></div></div>
         </main>
