@@ -1,19 +1,41 @@
 <script setup lang="ts">
 import type { PlayerThemePreference } from '../player/usePlayerTheme';
+import { moods, type ListeningMood } from '../player/listeningMood';
 import AppIcon from './AppIcon.vue';
-defineProps<{ preference: PlayerThemePreference; paletteStatus: 'idle' | 'loading' | 'ready' | 'unavailable' }>();
-defineEmits<{ change: [value: PlayerThemePreference]; close: []; retry: [] }>();
+defineProps<{ preference: PlayerThemePreference; mood: ListeningMood; paletteStatus: 'idle' | 'loading' | 'ready' | 'unavailable' }>();
+defineEmits<{ change: [value: PlayerThemePreference]; selectMood: [value: ListeningMood]; close: []; retry: [] }>();
 const options: { value: PlayerThemePreference; label: string }[] = [{ value: 'dark', label: '暗色' }, { value: 'light', label: '亮色' }, { value: 'system', label: '跟随系统' }];
 </script>
 <template>
   <section id="player-appearance-settings" class="player-appearance-settings" aria-label="播放器设置">
     <header><h2>播放器设置</h2><button type="button" aria-label="关闭播放器设置" @click="$emit('close')"><AppIcon name="close" /></button></header>
     <fieldset><legend>外观主题</legend><div class="appearance-options"><label v-for="option in options" :key="option.value" class="appearance-option" :class="{ selected: preference === option.value }"><span class="appearance-swatch" :class="`swatch-${option.value}`" aria-hidden="true"><i></i><i></i><i></i></span><span class="appearance-option-label"><input type="radio" name="player-theme" :value="option.value" :checked="preference === option.value" @change="$emit('change', option.value)" />{{ option.label }}</span></label></div></fieldset>
-    <p v-if="paletteStatus === 'unavailable'" role="status">封面配色暂不可用，正在使用默认配色。<button class="palette-retry" type="button" @click="$emit('retry')">重试取色</button></p><p v-else-if="paletteStatus === 'loading'" role="status">正在提取封面配色…</p><p v-else>封面配色随主题自动调整。</p><span class="appearance-storage-note">切换主题，不打断正在播放的音乐</span>
+    <p v-if="paletteStatus === 'unavailable'" role="status">封面配色暂不可用，正在使用默认配色。<button class="palette-retry" type="button" @click="$emit('retry')">重试取色</button></p><p v-else-if="paletteStatus === 'loading'" role="status">正在提取封面配色…</p><p v-else>封面配色随主题自动调整。</p>
+    <fieldset class="mood-options"><legend>听歌氛围</legend>
+      <div class="mood-hint">给正在播放的歌换个场景，不改变声音。</div>
+      <label v-for="option in moods" :key="option.id" class="mood-option">
+        <span class="mood-sample" :class="option.id" aria-hidden="true"></span>
+        <span><strong>{{ option.label }}</strong><small>{{ option.detail }}</small></span>
+        <input type="radio" name="listening-mood" :checked="option.id === mood" :value="option.id" @change="$emit('selectMood', option.id)" />
+      </label>
+    </fieldset>
   </section>
 </template>
 <style scoped>
 .player-appearance-settings { position: absolute; z-index: 12; right: 0; top: calc(100% - 4px); width: 310px; max-width: calc(100vw - 36px); padding: 18px; border: 1px solid color-mix(in srgb, var(--cover-lyric) 15%, transparent); border-radius: 14px; color: var(--cover-lyric); background: var(--cover-surface); box-shadow: 0 18px 60px #0003; text-align: left; }
+.player-appearance-settings { max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.player-appearance-settings .mood-options { margin-top: 16px; border-top: 1px solid color-mix(in srgb, var(--cover-muted) 20%, transparent); }
+.mood-hint, .mood-option small { color: var(--cover-near); font-size: 11px; }
+.mood-hint { margin-bottom: 8px; }
+.mood-option { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding-inline: 6px; cursor: pointer; border-radius: 6px; }
+.mood-option:has(:checked) { background: color-mix(in srgb, var(--room-accent) 10%, transparent); }
+.mood-option input { accent-color: var(--room-accent); }
+.mood-option strong, .mood-option small { display: block; }
+.mood-option strong { font-size: 12px; font-weight: 500; }
+.mood-sample { height: 27px; border-radius: 3px; background: linear-gradient(160deg,#48505c,#232732); }
+.mood-sample.sunset { background: linear-gradient(157deg,transparent 60%,#96475c 61% 70%,#4f3049 71%),radial-gradient(circle at 32% 52%,#ffdc83 0 27%,transparent 29%),linear-gradient(145deg,#9b4263,#ec8751); }
+.mood-sample.rain { background: repeating-linear-gradient(104deg,transparent 0 8px,#cbffff80 9px,transparent 10px), linear-gradient(90deg,#182a44 8%,#ef629d 10%,#47294c 22% 44%,#49dce5 47%,#18414d 65%,#152236); }
+.mood-sample.print { background: repeating-radial-gradient(ellipse at 27% 120%,transparent 0 3px,#89f6cf 4px,transparent 5px),#153c40; }
 .player-appearance-settings header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .player-appearance-settings h2 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
 .player-appearance-settings header button { width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 8px; }

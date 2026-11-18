@@ -15,6 +15,9 @@ import PlayerControls from "./PlayerControls.vue";
 import PlayerQueue from "./PlayerQueue.vue";
 import PlayerAppearanceSettings from './PlayerAppearanceSettings.vue';
 import RoomAtmosphere from './RoomAtmosphere.vue';
+import ListeningScene from './ListeningScene.vue';
+import GrooveStrip from './GrooveStrip.vue';
+import { useListeningMood } from '../player/listeningMood';
 import { usePlayerTheme } from '../player/usePlayerTheme';
 import { lightCoverAppearance } from '../player/coverPalette';
 const p = usePlayerStore(), session = useSessionStore(), route = useRoute();
@@ -22,6 +25,9 @@ provide('player-control-icons', true);
 const host = ref<HTMLElement>(), queueOpen = ref(false), focused = ref(false), mobileView = ref<'art' | 'lyrics'>('art');
 const settingsOpen = ref(false), changingTheme = ref(false);
 const { preference, theme } = usePlayerTheme();
+const mood = useListeningMood();
+const lyricStep = ref<number | null>(null);
+const printStep = computed(() => lyricStep.value ?? Math.floor(p.position / 4));
 let themeTimer: ReturnType<typeof setTimeout> | undefined;
 watch(theme, () => { changingTheme.value = true; clearTimeout(themeTimer); themeTimer = setTimeout(() => { changingTheme.value = false; }, 100); }, { flush: 'sync' });
 const background = computed(() => coverUrl(p.current?.coverUrl || null));
@@ -106,21 +112,22 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
   <section ref="host" class="listening-player" :class="{ 'is-expanded': p.expanded, 'is-playing': p.playing, 'is-focused': focused, 'queue-open': queueOpen, 'motion-suspended': pageHidden }" :data-cover-palette="paletteStatus" :data-theme="theme" :data-changing-theme="changingTheme || undefined" :role="p.expanded ? 'dialog' : 'region'" :aria-modal="p.expanded ? true : undefined" :aria-label="p.expanded ? '流光听音室' : '常驻播放器'" :style="themeStyle">
     <template v-if="p.expanded">
       <RoomAtmosphere :artwork="background" :track-key="trackKey" :primary="appearance.accent" :secondary="secondaryColor" :palette-status="paletteStatus" :playing="p.playing" />
+      <ListeningScene v-if="mood !== 'none'" :key="mood" :mood="mood" :step="mood === 'print' ? printStep : 0" :running="p.playing && !pageHidden" :lyrics-view="mobileView === 'lyrics'" />
       <header class="room-header" @touchstart.passive="gestureStart" @touchend.passive="gestureEnd" @touchcancel="gesture = undefined">
         <button class="room-collapse" aria-label="收起播放器" @click="p.expanded = false"><AppIcon name="chevron-down" /><span>收起</span></button>
         <div class="room-wordmark"><span class="room-brand">律动</span><span class="room-brand-line"></span><span>AFTER HOURS</span><span class="room-header-note">把这一刻，交给音乐。</span></div>
-        <div class="room-header-actions"><button class="room-focus" :aria-pressed="focused" @click="focused = !focused; queueOpen = false"><span class="focus-symbol" aria-hidden="true"></span>{{ focused ? '退出专注' : '专注聆听' }}</button><div class="room-settings"><button class="room-settings-toggle" type="button" aria-label="播放器设置" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button><Transition name="settings-reveal"><PlayerAppearanceSettings v-if="settingsOpen" :preference="preference" :palette-status="paletteStatus" @retry="retryPalette" @change="preference = $event" @close="closeSettings" /></Transition></div></div>
+        <div class="room-header-actions"><button class="room-focus" :aria-pressed="focused" @click="focused = !focused; queueOpen = false"><span class="focus-symbol" aria-hidden="true"></span>{{ focused ? '退出专注' : '专注聆听' }}</button><div class="room-settings"><button class="room-settings-toggle" type="button" aria-label="播放器设置" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button><Transition name="settings-reveal"><PlayerAppearanceSettings v-if="settingsOpen" :preference="preference" :mood="mood" @select-mood="mood = $event" :palette-status="paletteStatus" @retry="retryPalette" @change="preference = $event" @close="closeSettings" /></Transition></div></div>
       </header>
       <div class="room-content">
         <main class="room-stage" :class="{ 'mobile-lyrics': mobileView === 'lyrics' }" @touchstart.passive="slideStart" @touchend.passive="slideEnd" @touchcancel="horizontalStart = undefined">
           <div class="album-column">
             <div class="album-overline"><span><span class="session-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ p.busy ? '正在准备' : p.playing ? '正在聆听' : '等待旋律' }}</span><span>NO. {{ String(p.index + 1).padStart(2, '0') }}</span></div>
             <AlbumSleeve :track-key="trackKey" :cover="p.current?.coverUrl" :name="p.current?.songName" :playing="p.playing" :busy="p.busy" :disabled="!p.queue.length" @toggle="p.toggle()" />
-            <div class="album-imprint" aria-hidden="true"><span>SIDE A</span><span class="imprint-rule"></span><span>{{ p.current?.duration || 'YOUR PRIVATE SESSION' }}</span></div>
+            <div class="album-imprint" aria-hidden="true"><span>SIDE A</span><GrooveStrip v-if="mood === 'print'" :step="printStep" /><span v-else class="imprint-rule"></span><span>{{ p.current?.duration || 'YOUR PRIVATE SESSION' }}</span></div>
             <Transition name="track-change" mode="out-in"><div :key="trackKey" class="album-caption"><h1>{{ p.current?.songName || '下一首，留给你选择' }}</h1><p>{{ artist }}</p><span class="album-name">{{ p.current?.albumName || '属于你的片刻' }}</span></div></Transition>
             <div v-if="!p.current || p.current.provider !== 'qq'" class="album-actions"><FavoriteButton v-if="p.current && p.current.provider !== 'qq'" :song-id="p.current.songId" /><RouterLink v-if="p.current && p.current.provider !== 'qq'" :to="`/song/${p.current.songId}`">歌曲详情</RouterLink><RouterLink v-if="!p.current" to="/">发现音乐</RouterLink></div>
           </div>
-          <div class="room-lyric-column"><div class="lyric-section-label"><span class="lyric-label-title">随歌而行 <small>THE LYRICS</small></span></div><div class="room-lyrics-container"><LyricsPanel immersive :path="p.current?.lyricUrl" :qq-song-id="p.current?.provider === 'qq' ? p.current.providerSongId : undefined" /></div><div class="lyric-bottom-note"><span v-if="p.busy || p.playing" class="lyric-live"><i :class="{ active: p.playing }"></i>{{ p.busy ? '正在准备音乐' : '此刻正在唱' }}</span></div></div>
+          <div class="room-lyric-column"><div class="lyric-section-label"><span class="lyric-label-title">随歌而行 <small>THE LYRICS</small></span></div><div class="room-lyrics-container"><LyricsPanel immersive @line-step="lyricStep = $event" :path="p.current?.lyricUrl" :qq-song-id="p.current?.provider === 'qq' ? p.current.providerSongId : undefined" /></div><div class="lyric-bottom-note"><GrooveStrip v-if="mobileView === 'lyrics' && mood === 'print'" class="mobile-print" :step="printStep" /><span v-if="p.busy || p.playing" class="lyric-live"><i :class="{ active: p.playing }"></i>{{ p.busy ? '正在准备音乐' : '此刻正在唱' }}</span></div></div>
         </main>
         <button v-if="queueOpen" class="queue-backdrop" aria-label="关闭播放队列" tabindex="-1" @click="closeQueue"></button>
         <div class="room-queue-slot" :inert="!queueOpen"><Transition name="queue-reveal"><PlayerQueue v-if="queueOpen" @close="closeQueue" /></Transition></div>

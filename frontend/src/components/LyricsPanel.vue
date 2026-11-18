@@ -6,12 +6,14 @@ import { parseLyrics, lyricIndex, type LyricLine } from "../player/lyrics";
 import { qqMusic } from "../api/qqMusic";
 import { useSessionStore } from "../stores/session";
 const props = withDefaults(defineProps<{ path?: string | null; active?: boolean; qqSongId?: string | null; immersive?: boolean }>(), { active: true, immersive: false });
+const emit = defineEmits<{ lineStep: [index: number | null] }>();
 const player = usePlayerStore();
 const session = useSessionStore();
 const failed = ref(false), retry = ref(0);
 const lines = ref<LyricLine[]>([]), plain = ref(""), status = ref(""), container = ref<HTMLElement>();
 const following = ref(true);
 const current = computed(() => props.active === false ? -1 : lyricIndex(lines.value, player.position));
+watch(() => lines.value.length ? Math.max(0, current.value + 1) : null, index => emit('lineStep', index), { immediate: true });
 // LRC timestamps describe a whole line, so the trace follows the line, not individual words.
 const lineProgress = computed(() => {
   const start = lines.value[current.value]?.time;
