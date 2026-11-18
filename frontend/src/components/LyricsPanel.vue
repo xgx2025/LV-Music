@@ -6,14 +6,18 @@ import { parseLyrics, lyricIndex, type LyricLine } from "../player/lyrics";
 import { qqMusic } from "../api/qqMusic";
 import { useSessionStore } from "../stores/session";
 const props = withDefaults(defineProps<{ path?: string | null; active?: boolean; qqSongId?: string | null; immersive?: boolean }>(), { active: true, immersive: false });
-const emit = defineEmits<{ line: [text: string] }>();
 const player = usePlayerStore();
 const session = useSessionStore();
 const failed = ref(false), retry = ref(0);
 const lines = ref<LyricLine[]>([]), plain = ref(""), status = ref(""), container = ref<HTMLElement>();
 const following = ref(true);
 const current = computed(() => props.active === false ? -1 : lyricIndex(lines.value, player.position));
-watch(() => lines.value[current.value]?.text || '', text => emit('line', text), { immediate: true });
+// LRC timestamps describe a whole line, so the trace follows the line, not individual words.
+const lineProgress = computed(() => {
+  const start = lines.value[current.value]?.time;
+  const end = lines.value[current.value + 1]?.time ?? player.duration;
+  return start === undefined || end <= start ? 0 : Math.max(0, Math.min(1, (player.position - start) / (end - start)));
+});
 watch(() => [props.path, props.qqSongId, session.revision, retry.value] as const, async ([path, qqSongId], _, cleanup) => {
   const controller = new AbortController(); cleanup(() => controller.abort());
   lines.value = []; plain.value = ""; failed.value = false;
@@ -48,19 +52,17 @@ watch(container, (element, _old, cleanup) => {
   observer.observe(element);
   cleanup(() => observer.disconnect());
 });
-function resume() { following.value = true; void follow(); }
 function browse() { if (props.immersive) following.value = false; }
 function browseKeyboard(event: KeyboardEvent) { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) browse(); }
 function seek(time: number) { player.seek(time); following.value = true; void follow(); }
 </script>
 <template>
-  <section class="lyrics-panel" :class="{ 'immersive-lyrics': immersive }" aria-label="歌词">
+  <section class="lyrics-panel" :class="{ 'immersive-lyrics': immersive, 'is-following': following }" :style="immersive ? { '--line-progress': lineProgress } : undefined" aria-label="歌词">
     <div v-if="status" class="lyric-status"><span v-if="immersive" class="lyric-overline">LET THE MUSIC SPEAK</span><p role="status">{{ status }}</p><p v-if="immersive && !failed" class="lyric-hint">让旋律，填满此刻。</p><button v-if="failed" type="button" @click="retry++">重新加载歌词</button></div>
     <div v-if="!status && lines.length" ref="container" class="lyrics-scroll" tabindex="0" aria-label="滚动查看歌词" @wheel.passive="browse" @touchstart.passive="browse" @pointerdown="browse" @keydown="browseKeyboard">
-      <button v-for="(line, i) in lines" :key="i" :aria-current="current === i" :class="{ 'near-line': Math.abs(current - i) <= 1, 'distant-line': Math.abs(current - i) > 3, 'instrumental-line': !line.text.trim() }" :disabled="active === false || !player.duration" :title="`从 ${Math.floor(line.time / 60)}:${Math.floor(line.time % 60).toString().padStart(2, '0')} 播放`" @click="seek(line.time)"><span>{{ line.text || '· · ·' }}</span><small v-if="immersive" aria-hidden="true">{{ Math.floor(line.time / 60) }}:{{ Math.floor(line.time % 60).toString().padStart(2, '0') }}</small></button>
+      <button v-for="(line, i) in lines" :key="i" :aria-current="current === i" :class="{ 'near-line': Math.abs(current - i) <= 1, 'distant-line': Math.abs(current - i) > 3, 'instrumental-line': !line.text.trim() }" :disabled="active === false || !player.duration" :title="`从 ${Math.floor(line.time / 60)}:${Math.floor(line.time % 60).toString().padStart(2, '0')} 播放`" @click="seek(line.time)"><span class="lyric-text">{{ line.text || '· · ·' }}</span><small v-if="immersive" aria-hidden="true">{{ Math.floor(line.time / 60) }}:{{ Math.floor(line.time % 60).toString().padStart(2, '0') }}</small></button>
     </div>
     <pre v-else-if="!status" class="plain-lyrics">{{ plain }}</pre>
-    <button v-if="immersive && !following && lines.length" class="resume-lyrics" @click="resume">回到正在唱的位置</button>
   </section>
 </template>
 <style scoped>
@@ -85,7 +87,6 @@ function seek(time: number) { player.seek(time); following.value = true; void fo
 .lyric-overline { font: 10px Georgia, serif; letter-spacing: .24em; color: #b2a28b; margin-bottom: 10px; }
 .immersive-lyrics .lyric-status > .lyric-hint { color: #aba9a0; font-size: 14px; letter-spacing: .08em; }
 .immersive-lyrics .lyric-status button { align-self: start; margin-top: 14px; border: 1px solid #ffffff20; background: transparent; color: #d6af78; }
-.immersive-lyrics .resume-lyrics { position: absolute; bottom: 14px; left: 0; border: 1px solid #ffffff20; border-radius: 999px; color: #edcc9f; background: #202423ed; font-size: 11px; padding: 10px 18px; box-shadow: 0 4px 20px #0002; }
 .immersive-lyrics .plain-lyrics { height: 100%; overflow-y: auto; white-space: pre-wrap; font-family: inherit; font-size: 17px; line-height: 2.4; color: #dad5cb; margin: 0; padding-block: 60px; }
 @media(max-width: 760px) { .immersive-lyrics .lyrics-scroll button { font-size: 16px; min-height: 47px; padding-block: 11px; } }
 @media(prefers-reduced-motion: reduce) { .immersive-lyrics * { transition: none !important; } }

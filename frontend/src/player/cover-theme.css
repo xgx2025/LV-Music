@@ -24,11 +24,8 @@
 .listening-player.is-expanded .lyric-bottom-note,
 .listening-player.is-expanded .room-source { color: var(--cover-muted); }
 .listening-player.is-expanded .album-actions a:hover,
-.listening-player.is-expanded .album-actions .favorite-control > button:hover,
-.listening-player.is-expanded .lyric-clip:hover:not(:disabled) { color: var(--room-accent); }
-.listening-player.is-expanded .lyric-clip-toast,
+.listening-player.is-expanded .album-actions .favorite-control > button:hover { color: var(--room-accent); }
 .listening-player.is-expanded .listening-message { color: var(--cover-lyric); }
-.listening-player.is-expanded .lyric-clip-toast { background: var(--cover-surface); border-color: color-mix(in srgb, var(--room-accent) 24%, transparent); }
 .listening-player.is-expanded .listening-footer { background: linear-gradient(115deg, color-mix(in srgb, var(--room-accent) 7%, transparent), color-mix(in srgb, var(--cover-surface) 22%, transparent)); border-top-color: color-mix(in srgb, var(--room-accent) 22%, transparent); }
 .listening-player.is-expanded .listening-controls .listening-play { background: var(--room-accent); color: var(--cover-on-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--room-accent) 4%, transparent), 0 5px 20px #0002; }
 .listening-player.is-expanded .listening-controls .listening-play:hover:not(:disabled) { background: var(--room-accent); color: var(--cover-on-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--room-accent) 12%, transparent), 0 5px 22px color-mix(in srgb, var(--room-accent) 18%, transparent); }
@@ -40,9 +37,7 @@
 .listening-player.is-expanded .immersive-lyrics .lyrics-scroll button[aria-current='true']::before { background: var(--room-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--room-accent) 50%, transparent); }
 .listening-player.is-expanded .immersive-lyrics .lyrics-scroll button:hover:not(:disabled),
 .listening-player.is-expanded .immersive-lyrics .lyrics-scroll small,
-.listening-player.is-expanded .immersive-lyrics .resume-lyrics,
 .listening-player.is-expanded .immersive-lyrics .lyric-status button { color: var(--room-accent); }
-.listening-player.is-expanded .immersive-lyrics .resume-lyrics { background: var(--cover-surface); border-color: color-mix(in srgb, var(--room-accent) 22%, transparent); }
 .listening-player.is-expanded .room-queue { background: color-mix(in srgb, var(--cover-surface) 95%, transparent); }
 .listening-player.is-expanded .room-queue button:hover:not(:disabled),
 .listening-player.is-expanded .queue-preview span,

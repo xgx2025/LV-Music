@@ -1,0 +1,67 @@
+/* A shared material and shape vocabulary for the listening room controls. */
+.listening-player {
+  --control-ink: #344954;
+  --control-line: #294e631a;
+  --control-track: #294e6329;
+  --control-surface: #294e6305;
+  --control-hover: #294e630c;
+}
+.listening-player.is-expanded {
+  --control-ink: var(--cover-lyric);
+  --control-line: color-mix(in srgb, var(--cover-near) 18%, transparent);
+  --control-track: color-mix(in srgb, var(--cover-near) 23%, transparent);
+  --control-surface: color-mix(in srgb, var(--cover-near) 4%, transparent);
+  --control-hover: color-mix(in srgb, var(--room-accent) 10%, transparent);
+}
+.listening-player .player-control-icon { display: inline-block; width: 20px; height: 20px; vertical-align: middle; flex-shrink: 0; }
+.listening-player :is(button, a, input):focus-visible { outline: 2px solid var(--room-accent); outline-offset: 4px; }
+.listening-player .room-header button {
+  gap: 8px; padding-inline: 14px; border-radius: 10px;
+  font-size: 12px; color: var(--cover-near);
+  transition: color .18s, background-color .18s, border-color .18s, transform .18s;
+}
+.listening-player .room-header :is(.room-focus, .room-settings-toggle) { border-color: var(--control-line); background: var(--control-surface); }
+.listening-player .room-header button:hover { color: var(--room-accent); border-color: var(--control-line); background: var(--control-hover); }
+.listening-player .room-header button:active { transform: translateY(1px); }
+.listening-player .room-header button:is([aria-pressed='true'], [aria-expanded='true']) { color: var(--room-accent); border-color: color-mix(in srgb, var(--room-accent) 40%, transparent); background: var(--control-hover); }
+.room-collapse .player-control-icon { width: 18px; height: 18px; }
+.listening-player .room-header .room-settings-toggle svg { width: 18px; height: 18px; }
+.focus-symbol { width: 15px; height: 15px; border-radius: 4px; }
+.listening-player .album-actions { gap: 10px; font-size: 11px; }
+.listening-player .album-actions a { min-height: 44px; padding-inline: 14px; border: 1px solid var(--control-line); border-radius: 10px; background: var(--control-surface); transition: background-color .18s, border-color .18s; }
+.listening-player .album-actions a:hover { background: var(--control-hover); border-color: color-mix(in srgb, var(--room-accent) 35%, transparent); }
+.listening-player .album-actions .favorite-control > button { display: grid; place-items: center; width: 44px; height: 44px; padding: 11px; border-radius: 50%; border-color: var(--control-line); background: var(--control-surface); }
+.listening-player .album-actions .favorite-control > button .app-icon { width: 18px; height: 18px; }
+.listening-player .album-actions .room-source { margin-left: auto; font-size: 10px; }
+.listening-player.is-expanded .listening-footer { padding: 12px 24px 18px; border-radius: 20px; }
+.listening-player .room-queue { border-radius: 18px; }
+.listening-player .room-queue header > button, .listening-player .queue-remove { display: grid; place-items: center; border: 1px solid transparent; border-radius: 10px; color: var(--cover-near); }
+.listening-player .room-queue header > button { border-color: var(--control-line); background: var(--control-surface); }
+.listening-player .room-queue header > button:hover, .listening-player .queue-remove:hover { color: var(--room-accent); border-color: var(--control-line); background: var(--control-hover); }
+.listening-player .queue-remove .app-icon { width: 15px; height: 15px; }
+.listening-player .queue-remove { opacity: .55; transition: opacity .18s; }
+.listening-player .room-queue-list li:hover .queue-remove, .listening-player .queue-remove:focus-visible { opacity: 1; }
+.listening-player .room-queue-list li[aria-current='true'] { box-shadow: inset 2px 0 var(--room-accent); }
+.listening-player .queue-song > .app-icon { width: 17px; height: 17px; }
+.listening-player .player-appearance-settings { padding: 20px; border-radius: 16px; }
+.listening-player .player-appearance-settings header button { min-width: 44px; min-height: 44px; width: 44px; height: 44px; padding: 12px; border-radius: 10px; }
+.listening-player .appearance-option { padding: 8px; border-radius: 10px; }
+.listening-player .appearance-option:hover { border-color: var(--room-accent); background: var(--control-hover); }
+.listening-player .appearance-option-label { min-height: 24px; font-size: 11px; }
+@media(max-width: 760px) {
+  .listening-player .room-header button { padding-inline: 10px; font-size: 11px; }
+  .listening-player .room-header-actions { gap: 6px; }
+  .listening-player .room-header .room-settings-toggle { padding-inline: 10px; }
+  .listening-player.is-expanded .listening-footer { padding: 8px 12px 14px; border-radius: 18px; }
+  .listening-player .room-mobile-tabs { justify-self: center; gap: 3px; padding: 3px; border: 1px solid var(--control-line); border-radius: 12px; background: var(--control-surface); }
+  .listening-player .room-mobile-tabs > span { display: none; }
+  .listening-player .room-mobile-tabs button { min-width: 64px; min-height: 36px; border-radius: 8px; font-size: 11px; }
+  .listening-player.is-expanded .room-mobile-tabs button[aria-pressed='true'] { background: var(--control-hover); box-shadow: inset 0 0 0 1px var(--control-line); }
+  .listening-player .room-queue { border-radius: 22px 22px 0 0; }
+}
+@media(max-height: 500px) {
+  .listening-player.is-expanded .listening-footer { padding-block: 6px 10px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .listening-player :is(button, a, .appearance-option) { transition: none; }
+}

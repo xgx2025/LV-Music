@@ -11,6 +11,8 @@ import "./ui.css";
 import "./player/listening-room.css";
 import "./player/cover-theme.css";
 import "./player/player-appearance.css";
+import "./player/control-surfaces.css";
+import "./player/room-motion.css";
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),

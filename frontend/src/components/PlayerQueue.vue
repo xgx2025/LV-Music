@@ -16,7 +16,7 @@ watch(() => p.index, async () => { await nextTick(); list.value?.querySelector('
     <div v-if="next" class="queue-preview"><CoverArt :path="next.coverUrl" :name="next.songName" /><div><span>{{ p.playMode === 'single' && p.index >= 0 ? '单曲循环' : '下一首' }}</span><strong>{{ next.songName }}</strong><small>{{ next.singers.map(s => s.name).join(' / ') }}</small></div></div>
     <p v-else-if="p.queue.length" class="queue-random">随机播放，让下一首带来惊喜。</p>
     <ol v-if="p.queue.length" ref="list" class="room-queue-list">
-      <li v-for="(song, i) in p.queue" :key="songKey(song)" :aria-current="p.index === i ? 'true' : undefined">
+      <li v-for="(song, i) in p.queue" :key="songKey(song)" :style="{ '--row-delay': `${Math.min(i, 5) * 35}ms` }" :aria-current="p.index === i ? 'true' : undefined">
         <button class="queue-song" :aria-label="`播放 ${song.songName}`" @click="p.select(i)"><span class="queue-number">{{ p.index === i ? '·' : String(i + 1).padStart(2, '0') }}</span><div><strong>{{ song.songName }}</strong><small>{{ p.index === i && p.busy ? '准备中…' : p.index === i && p.playing ? '正在播放' : song.singers.map(s => s.name).join(' / ') }}</small></div><AppIcon v-if="p.index === i" :name="p.playing ? 'volume' : 'pause'" /></button>
         <button class="queue-remove" :aria-label="`移除 ${song.songName}`" @click="p.remove(i)"><AppIcon name="close" /></button>
       </li>
