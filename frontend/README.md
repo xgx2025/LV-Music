@@ -32,7 +32,21 @@ npm test
 npm run build
 ```
 
-构建先执行 TypeScript 类型检查，产物在 `dist/`。使用 hash 路由，个人中心为 `/#/profile`，登录为 `/#/login`。
+构建先执行 TypeScript 类型检查，产物在 `dist/`。使用 HTML5 History 路由，个人中心为 `/profile`，登录为 `/login`，地址不含 `#`。旧书签（如 `/#/profile`）会在打开时自动转换为新地址，保留路由内的查询参数。
+
+### 生产环境路由回退
+
+History 模式需要静态服务器把前端页面请求回退到 `index.html`，否则直接打开或刷新 `/profile`、`/song/1` 等地址会返回 404。Vite 开发服务器已支持页面回退，生产部署可参考 [Nginx 配置示例](../deploy/frontend.nginx.conf)，将构建产物放到配置中的站点根目录，并按环境调整 API 后端地址。
+
+核心规则为：
+
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+```
+
+`/api/` 应独立代理到后端，`/assets/` 中不存在的静态文件应返回 404，均不回退到前端页面。示例默认部署在域名根路径；部署到 `/music/` 等子目录时，构建前设置 `VITE_APP_BASE=/music/`，并同步调整服务器的前端目录和回退地址为 `/music/index.html`。
 
 ## 服务连接
 

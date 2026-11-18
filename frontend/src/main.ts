@@ -1,6 +1,6 @@
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import { createRouter, createWebHashHistory } from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
 import SearchView from "./views/SearchView.vue";
 import QueueView from "./views/QueueView.vue";
@@ -13,8 +13,14 @@ import "./player/cover-theme.css";
 import "./player/player-appearance.css";
 import "./player/control-surfaces.css";
 import "./player/room-motion.css";
+// Keep bookmarked hash routes working while replacing their URLs in place.
+if (window.location.hash.startsWith("#/")) {
+  const destination = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, "")}${window.location.hash.slice(1)}`, window.location.origin);
+  if (destination.origin === window.location.origin)
+    window.history.replaceState(window.history.state, "", destination);
+}
 const router = createRouter({
-  history: createWebHashHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: "/", component: SearchView },
