@@ -1,0 +1,53 @@
+/* Register colors so gradients, shadows and child text interpolate together. */
+@property --cover-accent { syntax: '<color>'; inherits: true; initial-value: #d5b99e; }
+@property --cover-lyric { syntax: '<color>'; inherits: true; initial-value: #f2e4d2; }
+@property --cover-muted { syntax: '<color>'; inherits: true; initial-value: #9ca7b3; }
+@property --cover-near { syntax: '<color>'; inherits: true; initial-value: #bac0c8; }
+@property --cover-surface { syntax: '<color>'; inherits: true; initial-value: #111722; }
+.listening-player { transition: --cover-accent 1.1s ease, --cover-lyric 1.1s ease, --cover-muted 1.1s ease, --cover-near 1.1s ease, --cover-surface 1.1s ease; }
+.listening-player.is-expanded { --room-accent: var(--cover-accent); --room-muted: var(--cover-muted); --primary: var(--cover-accent); background: var(--cover-surface); }
+.listening-player:not(.is-expanded) { --room-accent: var(--mini-accent, #294e63); }
+.listening-player.is-expanded :focus-visible { outline-color: var(--room-accent); }
+.listening-player.is-expanded .room-atmosphere { background: var(--cover-surface); }
+.listening-player.is-expanded .room-atmosphere-shade { background: radial-gradient(ellipse at 29% 46%, transparent 0 15%, color-mix(in srgb, var(--cover-surface) 22%, transparent) 49%, color-mix(in srgb, var(--cover-surface) 82%, transparent) 100%), linear-gradient(110deg, transparent, color-mix(in srgb, var(--cover-surface) 50%, transparent) 60%, color-mix(in srgb, var(--cover-surface) 45%, transparent)); }
+.listening-player.is-expanded .room-atmosphere::after { border-color: color-mix(in srgb, var(--room-accent) 6%, transparent); }
+.listening-player.is-expanded .room-header button[aria-pressed='true'],
+.listening-player.is-expanded .album-actions .favorite-control > button[aria-pressed='true'] { color: var(--room-accent); border-color: color-mix(in srgb, var(--room-accent) 22%, transparent); background: color-mix(in srgb, var(--room-accent) 6%, transparent); }
+.listening-player.is-expanded .album-overline,
+.listening-player.is-expanded .album-imprint { color: var(--cover-muted); }
+.listening-player.is-expanded .album-overline i,
+.listening-player.is-expanded .lyric-live i.active { background: var(--room-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--room-accent) 45%, transparent); }
+.listening-player.is-expanded .album-underlight { background: var(--room-accent); }
+.listening-player.is-expanded .album-caption h1 { color: var(--cover-lyric); transition: color .3s; }
+.listening-player.is-expanded .album-caption p { color: var(--cover-near); }
+.listening-player.is-expanded .album-name,
+.listening-player.is-expanded .lyric-bottom-note,
+.listening-player.is-expanded .room-source { color: var(--cover-muted); }
+.listening-player.is-expanded .album-actions a:hover,
+.listening-player.is-expanded .album-actions .favorite-control > button:hover,
+.listening-player.is-expanded .lyric-clip:hover:not(:disabled) { color: var(--room-accent); }
+.listening-player.is-expanded .lyric-clip-toast,
+.listening-player.is-expanded .listening-message { color: var(--cover-lyric); }
+.listening-player.is-expanded .lyric-clip-toast { background: var(--cover-surface); border-color: color-mix(in srgb, var(--room-accent) 24%, transparent); }
+.listening-player.is-expanded .listening-footer { background: linear-gradient(115deg, color-mix(in srgb, var(--room-accent) 7%, transparent), color-mix(in srgb, var(--cover-surface) 22%, transparent)); border-top-color: color-mix(in srgb, var(--room-accent) 22%, transparent); }
+.listening-player.is-expanded .listening-controls .listening-play { background: var(--room-accent); color: var(--cover-on-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--room-accent) 4%, transparent), 0 5px 20px #0002; }
+.listening-player.is-expanded .listening-controls .listening-play:hover:not(:disabled) { background: var(--room-accent); color: var(--cover-on-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--room-accent) 12%, transparent), 0 5px 22px color-mix(in srgb, var(--room-accent) 18%, transparent); }
+.listening-player.is-expanded .timeline-preview { color: var(--cover-lyric); background: var(--cover-surface); border-color: color-mix(in srgb, var(--room-accent) 24%, transparent); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button { color: var(--cover-muted); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button.near-line { color: var(--cover-near); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button.distant-line { color: var(--cover-muted); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button[aria-current='true'] { color: var(--cover-lyric); text-shadow: 0 0 22px color-mix(in srgb, var(--room-accent) 24%, transparent); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button[aria-current='true']::before { background: var(--room-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--room-accent) 50%, transparent); }
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll button:hover:not(:disabled),
+.listening-player.is-expanded .immersive-lyrics .lyrics-scroll small,
+.listening-player.is-expanded .immersive-lyrics .resume-lyrics,
+.listening-player.is-expanded .immersive-lyrics .lyric-status button { color: var(--room-accent); }
+.listening-player.is-expanded .immersive-lyrics .resume-lyrics { background: var(--cover-surface); border-color: color-mix(in srgb, var(--room-accent) 22%, transparent); }
+.listening-player.is-expanded .room-queue { background: color-mix(in srgb, var(--cover-surface) 95%, transparent); }
+.listening-player.is-expanded .room-queue button:hover:not(:disabled),
+.listening-player.is-expanded .queue-preview span,
+.listening-player.is-expanded .room-queue footer a { color: var(--room-accent); }
+.listening-player.is-expanded .room-queue-list li[aria-current='true'] { color: var(--cover-lyric); background: color-mix(in srgb, var(--room-accent) 8%, transparent); }
+.listening-player.is-expanded .room-mobile-tabs button[aria-pressed='true'] { color: var(--room-accent); box-shadow: inset 0 -1px var(--room-accent); }
+@media(prefers-reduced-motion: reduce) { .listening-player { transition: none; } }
+@media(prefers-reduced-transparency: reduce) { .listening-player.is-expanded .listening-footer, .listening-player.is-expanded .room-queue { background: var(--cover-surface); } }

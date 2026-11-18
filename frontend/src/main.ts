@@ -8,6 +8,9 @@ import { useSessionStore } from "./stores/session";
 import "font-awesome/css/font-awesome.css";
 import "./style.css";
 import "./ui.css";
+import "./player/listening-room.css";
+import "./player/cover-theme.css";
+import "./player/player-appearance.css";
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),

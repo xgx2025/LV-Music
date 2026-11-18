@@ -31,6 +31,18 @@ export function coverUrl(path: string | null): string | undefined {
     return;
   }
 }
+
+// QQ's CDN permits image display but does not permit browser Canvas pixel reads.
+export function coverSamplingUrl(source: string): string {
+  try {
+    const url = new URL(source);
+    const album = /^\/music\/photo_new\/T002R\d+x\d+M000([A-Za-z0-9]{1,100})\.jpg$/.exec(url.pathname);
+    if (url.hostname === 'y.gtimg.cn' && ['http:', 'https:'].includes(url.protocol) && !url.port && !url.username && !url.password && album) {
+      return bootUrl(`/api/v1/music-providers/qq/artwork/${album[1]}`);
+    }
+  } catch { /* Other supported covers keep their original source. */ }
+  return source;
+}
 export interface MediaSource {
   url: string;
   token?: string;

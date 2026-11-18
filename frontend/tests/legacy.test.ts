@@ -17,6 +17,14 @@ it("resolves old public resources through Boot and keeps unsafe schemes blocked"
   );
   expect(coverUrl("javascript:alert(1)")).toBeUndefined();
 });
+it('samples QQ album covers through the fixed same-origin artwork endpoint', async () => {
+  const { coverSamplingUrl } = await adapter();
+  expect(coverSamplingUrl('https://y.gtimg.cn/music/photo_new/T002R300x300M000003DFRzD192KKD.jpg'))
+    .toBe('https://app.example.test/api/v1/music-providers/qq/artwork/003DFRzD192KKD');
+  expect(coverSamplingUrl('https://y.gtimg.cn.attacker.test/music/photo_new/T002R300x300M000abc.jpg')).toContain('attacker.test');
+  expect(coverSamplingUrl('https://y.gtimg.cn/other/path.jpg')).toBe('https://y.gtimg.cn/other/path.jpg');
+  expect(coverSamplingUrl('https://app.example.test/api/v1/assets/cover.png')).toBe('https://app.example.test/api/v1/assets/cover.png');
+});
 it("waits through queued/running longer than the former 30 seconds and carries auth", async () => {
   vi.useFakeTimers();
   const { prepareLegacy } = await adapter();
