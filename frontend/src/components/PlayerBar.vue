@@ -136,9 +136,16 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
       <div class="room-session-note"><span>PRIVATE LISTENING SESSION</span><span>{{ String(Math.max(p.index + 1, 0)).padStart(2, '0') }} <i>/</i> {{ String(p.queue.length).padStart(2, '0') }} TRACKS</span></div>
     </template>
     <footer class="listening-footer">
-      <button v-if="!p.expanded" class="mini-track" aria-label="展开或收起正在播放" :aria-expanded="p.expanded" @click="toggleExpanded" @touchstart.passive="gestureStart" @touchend.passive="gestureEnd" @touchcancel="gesture = undefined"><CoverArt :path="p.current?.coverUrl" :name="p.current?.songName" /><span><strong>{{ p.current?.songName || '还没有正在播放的音乐' }}</strong><small>{{ p.current ? artist : '从发现页开始你的队列' }}</small></span><span class="mini-playing" :class="{ active: p.playing }" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <PlayerControls :expanded="p.expanded" :queue-open="queueOpen" @queue="toggleQueue" @expand="toggleExpanded" />
+      <div v-if="!p.expanded" class="mini-track-info">
+        <button class="mini-track" type="button" title="展开播放器" aria-label="展开播放器" aria-haspopup="dialog" @click="toggleExpanded" @touchstart.passive="gestureStart" @touchend.passive="gestureEnd" @touchcancel="gesture = undefined">
+          <CoverArt :path="p.current?.coverUrl" :name="p.current?.songName" />
+          <span class="mini-expand-hint" aria-hidden="true"><AppIcon name="expand" /></span>
+        </button>
+        <span class="mini-track-copy"><strong>{{ p.current?.songName || '还没有正在播放的音乐' }}</strong><small>{{ p.current ? artist : '从发现页开始你的队列' }}</small></span>
+        <span class="mini-playing" :class="{ active: p.playing }" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <PlayerControls :expanded="p.expanded" :queue-open="queueOpen" @queue="toggleQueue" />
     </footer>
-    <p v-if="p.message" class="listening-message" role="status">{{ p.message }} <RouterLink v-if="!session.authenticated" :to="loginLink">前往登录</RouterLink></p>
+    <p v-if="p.message" :class="p.busy && !p.expanded ? 'sr-only' : 'listening-message'" role="status">{{ p.message }} <RouterLink v-if="!session.authenticated && !p.busy" :to="loginLink">前往登录</RouterLink></p>
   </section>
 </template>

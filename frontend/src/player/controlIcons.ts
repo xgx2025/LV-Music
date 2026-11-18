@@ -13,6 +13,7 @@ export const controlIcons: Record<string, string> = {
   'volume-off': 'M11 4 6 8H3v8h3l5 4Zm5 5 5 6m0-6-5 6',
   list: 'M3 5h18M3 10h18M3 15h9m4-1 5 3-5 3Z',
   'chevron-up': 'm6 15 6-6 6 6',
+  expand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
   'chevron-down': 'm6 9 6 6 6-6',
   close: 'm6 6 12 12M6 18 18 6',
   heart: 'M20.2 5.8a5 5 0 0 0-7.1 0L12 7l-1.1-1.2a5 5 0 0 0-7.1 7.1L12 21l8.2-8.1a5 5 0 0 0 0-7.1Z',

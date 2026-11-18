@@ -30,7 +30,7 @@ button.danger-button:hover:not(:disabled) { color: #922439; background: #fff0f1;
 a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 a:not([class]):hover { color: var(--primary); }
 button[aria-busy='true'] { cursor: progress; }
-button[aria-busy='true']:not(:has(.icon-spin))::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: spin .8s linear infinite; }
+button[aria-busy='true']:not(.listening-play, :has(.icon-spin))::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: spin .8s linear infinite; }
 button[aria-pressed='true']:not(.record-button):not(.qq-library-card) { border-color: #aabde9; background: #eef2ff; color: var(--primary); }
 .form-stack { gap: 22px; }
 .form-stack label { font-size: 13px; color: #42546c; }
@@ -63,9 +63,21 @@ button[aria-pressed='true']:not(.record-button):not(.qq-library-card) { border-c
 .song-row:last-child { border-bottom: 0; }
 .song-row:hover, .queue-list li:hover { background: #f5f8fc; }
 .song-row:focus-within { background: #f1f5fc; }
-.song-actions button { min-width: 40px; min-height: 40px; border-radius: 10px; font-size: 12px; }
-.song-actions { gap: 7px; }
+.song-actions button { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #536578; box-shadow: none; }
+.song-actions { gap: 4px; align-items: center; }
+.song-actions .row-play { background: #e7f1ef; color: #245e55; }
+.song-actions .row-play:hover:not(:disabled), .song-row[aria-current='true'] .row-play { color: #fff; background: #28675d; }
+.song-actions button:not(.row-play):hover:not(:disabled) { background: #e9eef2; color: #344b60; }
+.song-actions .row-enqueue:disabled { background: transparent; color: #416e61; opacity: 1; cursor: default; }
+.song-actions .favorite-control button[aria-pressed='true'] { background: #f9eaf0; color: #a53658; }
+.song-actions .favorite-control button[aria-pressed='true']:hover:not(:disabled) { background: #f5dee7; color: #952f4e; }
+.song-actions button .app-icon { width: auto; height: auto; font-size: 16px; }
+.song-actions .row-play .app-icon[data-icon='play'] { transform: translateX(1px); }
 .song-title strong { font-weight: 550; }
+.song-row[aria-current='true'] { box-shadow: inset 3px 0 var(--accent); }
+.song-row[aria-current='true'] .song-title strong { color: #176a64; }
+.song-row .row-number { font-variant-numeric: tabular-nums; }
+.song-row .song-title small { white-space: nowrap; }
 .cover-art { border-radius: 9px; }
 .cover-fallback { color: #5674a0; background: #edf1f7; }
 .queue-list li { border-color: #edf0f2; }
@@ -84,8 +96,11 @@ button[aria-pressed='true']:not(.record-button):not(.qq-library-card) { border-c
 .chat-messages article { border: 1px solid #e7ecef; box-shadow: none; }
 .chat-messages article.own-message { background: #eaf0fe; border-color: #dce5fa; }
 .feature-icon { background: #e4f3ef; color: #19867d; border-radius: 14px; }
-.search-tabs { border-color: var(--line); }
+.search-tabs { gap: clamp(6px, 2vw, 24px); border-color: var(--line); }
 .search-tabs button { min-height: 48px; }
+.search-tabs button:focus-visible { outline-offset: -3px; }
+.search-tabs span { display: inline-block; min-width: 1.6em; padding-inline: .35em; border-radius: 5px; background: var(--soft-surface); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.search-tabs [aria-selected='true'] span { color: var(--primary); background: #eaf0fd; }
 .agreement-document { color: #33445b; background: #fff; border-color: var(--line); padding: 40px; border-radius: 18px; }
 .agreement-document h2 { color: #3154ac; }
 /* Account entrance: a quiet sleeve and record, with the form as the focal point. */
@@ -164,7 +179,7 @@ button[aria-pressed='true']:not(.record-button):not(.qq-library-card) { border-c
 @media (max-width: 760px) {
   .song-row { gap: 12px; }
   .song-actions { width: auto; max-width: 146px; flex-wrap: nowrap; }
-  .song-actions button { min-width: 40px; min-height: 44px; }
+  .song-actions button { width: 44px; min-width: 44px; height: 44px; }
   .song-title strong { font-size: 13px; }
   .settings-card { padding: 22px; }
   .player:not(.expanded) { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }

@@ -23,6 +23,7 @@ export const iconClasses = {
   "volume-off": "fa-volume-off",
   "chevron-down": "fa-chevron-down",
   "chevron-up": "fa-chevron-up",
+  "expand": "fa-expand",
   "close": "fa-times",
   "logout": "fa-sign-out",
   "edit": "fa-edit",

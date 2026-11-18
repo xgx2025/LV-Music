@@ -4,6 +4,7 @@ import { usePlayerStore } from "../stores/player";
 import { songKey } from "../types";
 import CoverArt from "./CoverArt.vue";
 import AppIcon from "./AppIcon.vue";
+import QueueUndo from "./QueueUndo.vue";
 defineEmits<{ close: [] }>();
 const p = usePlayerStore(), list = ref<HTMLElement>();
 // Random mode cannot promise a specific next track; single-repeat keeps the current one.
@@ -17,12 +18,13 @@ watch(() => p.index, async () => { await nextTick(); list.value?.querySelector('
     <p v-else-if="p.queue.length" class="queue-random">随机播放，让下一首带来惊喜。</p>
     <ol v-if="p.queue.length" ref="list" class="room-queue-list">
       <li v-for="(song, i) in p.queue" :key="songKey(song)" :style="{ '--row-delay': `${Math.min(i, 5) * 35}ms` }" :aria-current="p.index === i ? 'true' : undefined">
-        <button class="queue-song" :aria-label="`播放 ${song.songName}`" @click="p.select(i)"><span class="queue-number">{{ p.index === i ? '·' : String(i + 1).padStart(2, '0') }}</span><div><strong>{{ song.songName }}</strong><small>{{ p.index === i && p.busy ? '准备中…' : p.index === i && p.playing ? '正在播放' : song.singers.map(s => s.name).join(' / ') }}</small></div><AppIcon v-if="p.index === i" :name="p.playing ? 'volume' : 'pause'" /></button>
+        <button class="queue-song" :aria-label="`${p.trackAction(i)} ${song.songName}`" @click="p.activateTrack(i)"><span class="queue-number">{{ p.index === i ? '·' : String(i + 1).padStart(2, '0') }}</span><div><strong>{{ song.songName }}</strong><small>{{ p.index === i && p.busy ? '准备中…' : p.index === i && p.playing ? '正在播放' : song.singers.map(s => s.name).join(' / ') }}</small></div><AppIcon v-if="p.index === i" :name="p.busy ? 'stop' : p.playing ? 'pause' : 'play'" /></button>
         <button class="queue-remove" :aria-label="`移除 ${song.songName}`" @click="p.remove(i)"><AppIcon name="close" /></button>
       </li>
     </ol>
     <div v-else class="queue-empty"><AppIcon name="music" /><h3>给下一首留个位置</h3><p>从搜索或歌单添加喜欢的音乐。</p></div>
     <footer><span>此刻的音乐，按你的心意排列。</span><RouterLink to="/queue">管理队列</RouterLink></footer>
+    <QueueUndo />
   </aside>
 </template>
 <style scoped>

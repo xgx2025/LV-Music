@@ -91,6 +91,44 @@ describe("request boundaries", () => {
   });
 });
 describe("persistent player and queue", () => {
+  it("manually skips in single-repeat and toggles the selected track without reloading", async () => {
+    const player = usePlayerStore();
+    const resolve = vi.fn(async () => ({ url: "/fixture.wav" }));
+    player.setResolver(resolve);
+    player.enqueueMany([song("1"), song("2")]);
+    await player.activateTrack(0);
+    await player.next();
+    expect(player.current?.songId).toBe("2");
+    player.engine.audio.currentTime = 12;
+    await player.activateTrack(1);
+    expect(player.playing).toBe(false);
+    await player.activateTrack(1);
+    expect(player.playing).toBe(true);
+    expect(player.engine.audio.currentTime).toBe(12);
+    expect(resolve).toHaveBeenCalledTimes(2);
+  });
+  it("undoes removal in place without changing the current song; expires or clears undo", async () => {
+    vi.useFakeTimers();
+    try {
+      const player = usePlayerStore();
+      player.setResolver(async () => ({ url: "/fixture.wav" }));
+      player.enqueueMany([song("1"), song("2")]);
+      await player.activateTrack(1);
+      player.remove(0);
+      player.undoRemoval();
+      expect(player.queue.map(item => item.songId)).toEqual(["1", "2"]);
+      expect(player.current?.songId).toBe("2");
+      expect(player.playing).toBe(true);
+      player.remove(0);
+      vi.advanceTimersByTime(6000);
+      player.undoRemoval();
+      expect(player.queue).toHaveLength(1);
+      player.remove(0);
+      player.clear();
+      player.undoRemoval();
+      expect(player.queue).toHaveLength(0);
+    } finally { vi.useRealTimers(); }
+  });
   it("deduplicates queue entries and preserves the same Audio across store consumers", async () => {
     const p = usePlayerStore();
     const audio = p.engine.audio;

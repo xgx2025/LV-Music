@@ -24,6 +24,8 @@ export const usePlayerStore = defineStore("player", () => {
   const modeLabel = computed(() => ({ sequence: "顺序播放", single: "单曲循环", random: "随机播放" })[playMode.value]);
   let previousVolume = volume.value;
   const current = computed(() => queue.value[index.value]);
+  const lastRemoval = ref<{ song: Song; index: number }>();
+  let undoTimer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
   let loaded = false;
   // Isolated tests inject a resolver; the shipped UI resolves authenticated Boot media.
@@ -82,7 +84,7 @@ export const usePlayerStore = defineStore("player", () => {
     // Select among the other tracks without retry loops, including a one-track queue.
     const target = playMode.value === "random" && count > 1
       ? (index.value + 1 + Math.floor(Math.random() * (count - 1))) % count
-      : playMode.value === "single" ? index.value : (index.value + 1) % count;
+      : (index.value + 1) % count;
     return select(target);
   }
   function previous() {
@@ -159,12 +161,35 @@ export const usePlayerStore = defineStore("player", () => {
     message.value = "";
     preview.value = false;
   }
+  function activateTrack(target: number) {
+    if (queue.value[target]) return target === index.value ? toggle() : select(target);
+  }
+  function trackAction(target: number) {
+    return target === index.value && busy.value ? "取消加载" : target === index.value && playing.value ? "暂停" : "播放";
+  }
+  function forgetRemoval() {
+    clearTimeout(undoTimer);
+    lastRemoval.value = undefined;
+  }
   function remove(target: number) {
+    const song = queue.value[target];
+    if (!song) return;
+    forgetRemoval();
+    lastRemoval.value = { song, index: target };
+    undoTimer = setTimeout(forgetRemoval, 6000);
     if (target === index.value) {
       stop();
       index.value = -1;
     } else if (target < index.value) index.value--;
     queue.value.splice(target, 1);
+  }
+  function undoRemoval() {
+    const removed = lastRemoval.value;
+    forgetRemoval();
+    if (!removed || queue.value.some(item => songKey(item) === songKey(removed.song))) return;
+    const target = Math.min(removed.index, queue.value.length);
+    if (target <= index.value) index.value++;
+    queue.value.splice(target, 0, removed.song);
   }
   function setVolume(value: number) {
     if (!Number.isFinite(value)) return;
@@ -176,6 +201,7 @@ export const usePlayerStore = defineStore("player", () => {
     setVolume(volume.value > 0 ? 0 : previousVolume);
   }
   function clear() {
+    forgetRemoval();
     stop();
     queue.value = [];
     index.value = -1;
@@ -203,6 +229,10 @@ export const usePlayerStore = defineStore("player", () => {
     toggle,
     stop,
     remove,
+    lastRemoval,
+    undoRemoval,
+    activateTrack,
+    trackAction,
     setVolume,
     toggleMute,
     clear,

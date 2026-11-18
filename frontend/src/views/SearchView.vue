@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import AppIcon from "../components/AppIcon.vue";
-import { onBeforeUnmount, ref, watch } from "vue";
+import SongRowActions from "../components/SongRowActions.vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { search } from "../api/search";
 import type { SearchResult, Song } from "../types";
+import { songKey } from "../types";
 import { usePlayerStore } from "../stores/player";
 import MusicHomeView from "./MusicHomeView.vue";
 import CoverArt from "../components/CoverArt.vue";
-import FavoriteButton from "../components/FavoriteButton.vue";
 import { useFavoritesStore } from "../stores/favorites";
 import { useSessionStore } from "../stores/session";
 const favorites = useFavoritesStore(), session = useSessionStore();
@@ -21,6 +21,13 @@ const keyword = ref(""),
   error = ref(""),
   notice = ref("");
 let request: AbortController | undefined;
+const tabs = computed(() => [
+  { key: 'songs', name: '歌曲', count: result.value?.songCount, unit: '首歌曲' },
+  { key: 'albums', name: '专辑', count: result.value?.albumCount, unit: '张专辑' },
+  { key: 'artists', name: '歌手', count: result.value?.singerCount, unit: '位歌手' },
+  { key: 'playlists', name: '歌单', count: result.value?.playlistCount, unit: '个歌单' },
+]);
+const activeTab = computed(() => tabs.value.find(tab => tab.key === category.value));
 const pageNumber = () =>
   Math.min(2147483647, Math.max(1, Math.floor(Number(route.query.page)) || 1));
 async function load() {
@@ -72,13 +79,13 @@ onBeforeUnmount(() => request?.abort());
     </div>
 
     <div v-if="route.query.q || route.query.category" class="search-tabs" role="tablist" aria-label="搜索分类">
-      <button v-for="tab in [{ key: 'songs', name: '歌曲', count: result?.songCount }, { key: 'albums', name: '专辑', count: result?.albumCount }, { key: 'artists', name: '歌手', count: result?.singerCount }, { key: 'playlists', name: '歌单', count: result?.playlistCount }]" :id="`tab-${tab.key}`" :key="tab.key" role="tab" :aria-selected="category === tab.key" :tabindex="category === tab.key ? 0 : -1" @keydown="tabKey($event, tab.key)" aria-controls="search-results" @click="category = tab.key">{{ tab.name }}<span>({{ tab.count || 0 }})</span></button>
+      <button v-for="tab in tabs" :id="`tab-${tab.key}`" :key="tab.key" role="tab" :aria-selected="category === tab.key" :tabindex="category === tab.key ? 0 : -1" @keydown="tabKey($event, tab.key)" aria-controls="search-results" @click="category = tab.key">{{ tab.name }}<span>{{ tab.count ?? '—' }}</span></button>
     </div>
     <div class="results-heading">
       <span>{{ route.query.q ? `“${route.query.q}” 的搜索结果` : "已发布歌曲" }}</span
-      ><span v-if="result">{{ result.songCount }} 首歌曲</span>
+      ><span v-if="activeTab?.count != null">{{ activeTab.count }} {{ activeTab.unit }}</span>
     </div>
-    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+    <span class="sr-only" role="status">{{ notice }}</span>
     <div v-if="loading" class="empty-state" role="status">
       <span class="loading-disc" aria-hidden="true"></span>
       <h3>正在寻找好声音</h3>
@@ -110,6 +117,7 @@ onBeforeUnmount(() => request?.abort());
           v-for="(song, i) in result.songs"
           :key="song.songId"
           class="song-row"
+          :aria-current="player.current && songKey(player.current) === songKey(song) ? 'true' : undefined"
         >
           <span class="row-number">{{
             ((pageNumber() - 1) * 20 + i + 1).toString().padStart(2, "0")
@@ -124,20 +132,7 @@ onBeforeUnmount(() => request?.abort());
           </div>
           <span class="song-album">{{ song.albumName || "单曲" }}</span
           ><span class="song-duration">{{ song.duration || "—" }}</span>
-          <div class="song-actions">
-            <button
-              :aria-label="`播放 ${song.songName}`"
-              @click="player.select(player.enqueue(song))"
-            >
-              <AppIcon name="play" /><span class="sr-only">播放</span></button
-            ><button
-              :aria-label="`加入队列 ${song.songName}`"
-              @click="add(song)"
-            >
-              <AppIcon name="plus" /><span class="sr-only">加入</span>
-            </button>
-            <FavoriteButton :song-id="song.songId" />
-          </div>
+          <SongRowActions :song="song" show-queue show-favorite @enqueue="add" />
         </article>
       </div>
       <div v-if="result.songCount > 20 || pageNumber() > 1" class="pagination">

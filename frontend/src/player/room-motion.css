@@ -41,6 +41,8 @@
 .playback-feedback { position: absolute; inset: -2px; z-index: -1; border: 1px solid var(--room-accent); border-radius: 50%; opacity: 0; pointer-events: none; animation: playback-echo .75s ease-out; }
 .listening-play:disabled .playback-feedback, .listening-play[data-state='loading'] .playback-feedback { animation: none; }
 .listening-play[data-state='loading']::after { content: ''; position: absolute; inset: -6px; border: 1.5px solid transparent; border-top-color: var(--room-accent); border-right-color: var(--room-accent); border-radius: 50%; animation: room-record 1.2s linear infinite; pointer-events: none; }
+.listening-controls:not(.is-room) .listening-play[data-state='loading']::after { inset: 8px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; }
+.listening-controls:not(.is-room) .listening-play[data-state='loading'] .playback-glyph { animation: none; }
 .timeline-spark { position: absolute; top: 50%; width: 20px; height: 12px; margin: -6px 0 0 -10px; border-radius: 50%; background: var(--room-accent); filter: blur(6px); opacity: .45; pointer-events: none; animation: timeline-breathe 3s ease-in-out infinite alternate; }
 .listening-controls:not(.is-room) .timeline-spark { display: none; }
 

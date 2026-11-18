@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { usePlayerStore } from "../stores/player";
 import AppIcon from "./AppIcon.vue";
 const props = defineProps<{ expanded: boolean; queueOpen: boolean }>();
-defineEmits<{ queue: []; expand: [] }>();
+defineEmits<{ queue: [] }>();
 const p = usePlayerStore();
 const playbackState = computed(() => p.busy ? 'loading' : p.playing ? 'playing' : 'paused');
 const time = (n: number) => `${Math.floor(n / 60)}:${Math.floor(n % 60).toString().padStart(2, '0')}`;
@@ -32,7 +32,6 @@ function preview(event: PointerEvent) {
       <div class="listening-tools">
         <div class="listening-volume" :style="{ '--volume': `${p.volume * 100}%` }"><button :title="p.volume === 0 ? '恢复音量' : '静音'" :aria-label="p.volume === 0 ? '恢复音量' : '静音'" :aria-pressed="p.volume === 0" @click="p.toggleMute()"><AppIcon :name="p.volume === 0 ? 'volume-off' : p.volume < .5 ? 'volume-low' : 'volume'" /></button><input aria-label="音量" type="range" min="0" max="1" step="0.01" :value="p.volume" @input="p.setVolume(Number(($event.target as HTMLInputElement).value))" /></div>
         <button class="listening-queue-toggle" title="播放队列" :aria-expanded="queueOpen" aria-controls="listening-queue" aria-label="播放队列" @click="$emit('queue')"><AppIcon name="list" /><span>{{ p.queue.length }}</span></button>
-        <button v-if="!expanded" class="listening-expand" title="展开播放器" aria-label="展开播放器" @click="$emit('expand')"><AppIcon name="chevron-up" /></button>
       </div>
     </div>
   </div>
@@ -89,20 +88,19 @@ function preview(event: PointerEvent) {
   .listening-controls:not(.is-room) .listening-timeline > span:last-child { min-width: 30px; }
   .listening-controls:not(.is-room) .timeline-rail { height: 20px; }
   .listening-controls:not(.is-room) .listening-tools { grid-column: 3; grid-row: 1 / 3; gap: 8px; }
-  .listening-controls:not(.is-room) .listening-expand { margin-left: 4px; border-left-color: var(--control-line); border-radius: 0; }
 }
 @media(max-width: 1000px) { .listening-tools { gap: 4px; } .listening-volume input { width: 48px; } .mode-control span { display: none; } }
 @media(max-width: 760px) {
   .listening-volume { display: none; }
   .listening-transport { gap: 6px; }
   .listening-playback { gap: 12px; }
-  .listening-controls:not(.is-room) .listening-timeline, .listening-controls:not(.is-room) .mode-control, .listening-controls:not(.is-room) .listening-playback > button[aria-label='上一首'], .listening-controls:not(.is-room) .listening-tools > button:last-child { display: none; }
+  .listening-controls:not(.is-room) .listening-timeline, .listening-controls:not(.is-room) .mode-control, .listening-controls:not(.is-room) .listening-playback > button[aria-label='上一首'] { display: none; }
   .listening-controls:not(.is-room) .listening-transport { display: flex; justify-content: end; gap: 6px; }
-  .listening-controls:not(.is-room) .listening-playback > button:last-child { display: none; }
   .is-room .listening-play { width: 56px; height: 56px; }
   .is-room .listening-playback { gap: 4px; }
   .listening-controls .listening-queue-toggle { padding-inline: 9px; gap: 5px; }
 }
 @media(max-height: 500px) { .is-room .listening-play { width: 44px; height: 44px; } .timeline-rail { height: 24px; } .listening-transport { margin-top: 0; } }
+@media(max-width: 360px) { .listening-controls:not(.is-room) .listening-tools { display: none; } }
 @media(prefers-reduced-motion: reduce) { .listening-controls *, .listening-controls *::before { transition: none !important; } }
 </style>
