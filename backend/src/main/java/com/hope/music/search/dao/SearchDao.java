@@ -1,5 +1,6 @@
 package com.hope.music.search.dao;
 
+import com.hope.music.search.domain.vo.CatalogPageVO;
 import com.hope.music.search.domain.vo.SearchVO;
 import com.hope.music.search.domain.vo.SearchVO.SingerVO;
 import com.hope.music.search.domain.vo.SearchVO.SongVO;
@@ -49,11 +50,17 @@ public class SearchDao {
                             .add(new SingerVO(rs.getString("singer_id"), rs.getString("singer_name"), null)),
                     songs.stream().map(SongVO::songId).toArray());
         }
-        long singerCount = jdbc.queryForObject("SELECT COUNT(*) FROM singers WHERE name LIKE ?", Long.class, like);
+        var singers = searchSingers(keyword, 1, 8);
+        return new SearchVO(count, 0, singers.total(), 0, songs, List.of(), singers.items(), List.of());
+    }
+
+    public CatalogPageVO<SingerVO> searchSingers(String keyword, int page, int pageSize) {
+        String like = "%" + keyword + "%";
+        long count = jdbc.queryForObject("SELECT COUNT(*) FROM singers WHERE name LIKE ?", Long.class, like);
         List<SingerVO> singers = jdbc.query("SELECT id,name,avatar FROM singers WHERE name LIKE ? "
-                        + "ORDER BY CASE WHEN name=? THEN 1 WHEN name LIKE ? THEN 2 ELSE 3 END,id LIMIT 8",
+                        + "ORDER BY CASE WHEN name=? THEN 1 WHEN name LIKE ? THEN 2 ELSE 3 END,id LIMIT ? OFFSET ?",
                 (rs, row) -> new SingerVO(rs.getString("id"), rs.getString("name"), rs.getString("avatar")),
-                like, keyword, keyword + "%");
-        return new SearchVO(count, 0, singerCount, 0, songs, List.of(), singers, List.of());
+                like, keyword, keyword + "%", pageSize, ((long) page - 1) * pageSize);
+        return new CatalogPageVO<>(singers, count, (long) page * pageSize < count, List.of());
     }
 }

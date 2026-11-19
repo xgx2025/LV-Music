@@ -40,17 +40,24 @@ public class QqMusicClient {
     public boolean configured() { return !base.isEmpty(); }
 
     public JsonNode get(String path, Map<String, String> params, String token) {
+        return get(path, params, token, Duration.ofSeconds(path.equals("/getMusicPlay") ? 90 : 30));
+    }
+
+    public JsonNode get(String path, Map<String, String> params, String token, Duration timeout) {
         if (!configured()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "QQ 音乐连接服务尚未配置");
         String query = params.entrySet().stream().map(e -> encode(e.getKey()) + "=" + encode(e.getValue()))
                 .collect(Collectors.joining("&"));
         var request = HttpRequest.newBuilder(URI.create(base + path + (query.isEmpty() ? "" : "?" + query)))
-                .timeout(Duration.ofSeconds(path.equals("/getMusicPlay") ? 90 : 30)).header("Accept", "application/json");
+                .timeout(timeout).header("Accept", "application/json");
         if (token != null) request.header("X-QQ-Session", token);
         try {
             var response = http.send(request.GET().build(), HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream input = response.body()) {
                 if (response.statusCode() == 401) throw new ResponseStatusException(HttpStatus.CONFLICT, "QQ 音乐连接已失效，请重新连接");
                 if (response.statusCode() == 429) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "QQ 音乐操作过于频繁，请稍后再试");
+                if (response.statusCode() == 422 && path.equals("/singer/songs")) {
+                    throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "暂无可显示的 QQ 音乐歌手曲目");
+                }
                 if (response.statusCode() == 422 && path.equals("/user/daily-songs")) {
                     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "QQ 音乐暂未提供今日推荐，请稍后再来听听");
                 }

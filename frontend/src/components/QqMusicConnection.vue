@@ -4,6 +4,7 @@ import { cancelQqTask, qqMusic, type QqChannel, type QqConnection, type QqQrTask
 import { useSessionStore } from "../stores/session";
 import { errorText } from "../api/servlet";
 
+const props = defineProps<{ dialogOnly?: boolean }>();
 const emit = defineEmits<{ changed: [] }>();
 const session = useSessionStore();
 const connection = ref<QqConnection>();
@@ -43,7 +44,10 @@ async function poll(version: number) {
     if (disposed || version !== generation) return;
     task.value = result;
     if (result.state === "confirmed") {
-      closeDialog(); notice.value = "QQ 音乐账号已连接"; await loadStatus(); emit("changed"); return;
+      closeDialog(); notice.value = "QQ 音乐账号已连接";
+      if (!props.dialogOnly) await loadStatus();
+      emit("changed");
+      return;
     }
     if (result.state === "expired") return;
     schedule(version);
@@ -79,6 +83,7 @@ async function openDialog() {
   } catch (e) { if (!disposed && version === generation) error.value = errorText(e); }
   finally { if (!disposed) busy.value = false; }
 }
+defineExpose({ openDialog });
 async function disconnect() {
   if (busy.value) return;
   busy.value = true; error.value = ""; notice.value = "";
@@ -96,14 +101,15 @@ async function disconnect() {
 function retryCheck() { if (task.value) { qrError.value = ""; void poll(generation); } }
 watch(() => session.revision, () => {
   closeDialog(); connection.value = undefined; error.value = ""; notice.value = "";
-  if (session.authenticated) void loadStatus();
+  if (session.authenticated && !props.dialogOnly) void loadStatus();
 });
-onMounted(loadStatus);
+onMounted(() => { if (!props.dialogOnly) void loadStatus(); });
 onBeforeUnmount(() => { disposed = true; stopTask(); });
 </script>
 
 <template>
-  <section class="qq-connection" aria-labelledby="qq-connection-title">
+  <section :class="dialogOnly ? 'qq-connection-dialog-only' : 'qq-connection'" :aria-labelledby="dialogOnly ? undefined : 'qq-connection-title'">
+    <template v-if="!dialogOnly">
     <div class="qq-connection-heading"><div><span class="qq-eyebrow">音乐账号</span><h3 id="qq-connection-title">{{ connection?.connected ? 'QQ 音乐账号' : '连接 QQ 音乐' }}</h3></div><span class="qq-connection-state" :class="{ connected: connection?.connected }">{{ loading ? '查询中' : connection?.connected ? '已连接' : connection?.needsReconnect ? '需要重新连接' : '未连接' }}</span></div>
     <p v-if="loading">正在查询连接状态…</p>
     <p v-else-if="connection?.connected">{{ connection.nickname || '音乐账号' }}，你的音乐收藏已就绪。</p>
@@ -119,6 +125,8 @@ onBeforeUnmount(() => { disposed = true; stopTask(); });
       <button v-if="connection?.configured && !connection.connected" class="primary" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : connection.needsReconnect ? '重新连接' : '连接账号' }}</button>
       <button v-if="connection?.connected || connection?.needsReconnect" class="danger-button" :disabled="busy || loading" :aria-busy="busy" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
     </div>
+    </template>
+    <p v-else-if="error" class="form-error" role="alert">{{ error }}</p>
     <dialog ref="dialog" class="qq-dialog" aria-labelledby="qq-dialog-title" @cancel.prevent="closeDialog" @close="(task || qrBusy) && stopTask()">
       <button class="dialog-close" type="button" aria-label="关闭 QQ 音乐连接" @click="closeDialog">×</button>
       <span class="qq-eyebrow">账号连接</span><h2 id="qq-dialog-title">扫码连接 QQ 音乐</h2>

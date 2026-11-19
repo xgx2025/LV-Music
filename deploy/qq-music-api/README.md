@@ -1,6 +1,6 @@
 # QQ 音乐账号连接服务
 
-本站的 QQ 音乐功能依赖固定版本 `@yakult-green-tea/qq-music-api@3.3.6`。它是[非官方 QQ 音乐 API](https://github.com/yakult-green-tea/qq-music-api)，按每个用户自己的扫码会话连接。支持账号连接、当前账号的每日推荐、歌单读取与导入、加载播放队列和标准音质播放；QQ 曲库搜索尚未接入。
+本站的 QQ 音乐功能依赖固定版本 `@yakult-green-tea/qq-music-api@3.3.6`。它是[非官方 QQ 音乐 API](https://github.com/yakult-green-tea/qq-music-api)。曲库搜索支持歌曲和歌手，查询时使用匿名请求。个人推荐、歌单访问与导入、标准音质播放使用每位用户自己的扫码会话。
 
 ## 直接运行 Node.js（本地推荐）
 

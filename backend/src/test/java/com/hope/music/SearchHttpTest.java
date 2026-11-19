@@ -65,6 +65,20 @@ class SearchHttpTest {
                 .get(0).path("songId").asString()).isEqualTo("9007199254740994");
     }
 
+    @Test void cataloguePaginatesSongsAndSingersIndependently() throws Exception {
+        String url = "/api/v1/catalog/search?source=local&keyword=artist&limit=1";
+        var songs = json(get(url)).path("data");
+        assertThat(songs.path("items").get(0).path("songId").asString()).isEqualTo("9007199254740993");
+        assertThat(songs.path("relatedSingers").size()).isEqualTo(2);
+        assertThat(songs.path("more").asBoolean()).isTrue();
+
+        var singers = json(get(url + "&type=singer&page=2")).path("data");
+        assertThat(singers.path("total").asInt()).isEqualTo(2);
+        assertThat(singers.path("items").get(0).path("id").asString()).isEqualTo("12");
+        assertThat(singers.path("more").asBoolean()).isFalse();
+        assertThat(get(url.replace("source=local", "source=invalid")).statusCode()).isEqualTo(400);
+    }
+
     @Test void legacyAdapterAndInvalidTokenRemainAnonymous() throws Exception {
         var request = HttpRequest.newBuilder(uri("/searchServlet?action=search"))
                 .header("Content-Type", "application/json").header("Authorization", "Bearer invalid")

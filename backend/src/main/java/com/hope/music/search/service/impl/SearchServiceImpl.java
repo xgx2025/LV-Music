@@ -1,6 +1,7 @@
 package com.hope.music.search.service.impl;
 
 import com.hope.music.search.dao.SearchDao;
+import com.hope.music.search.domain.vo.CatalogPageVO;
 import com.hope.music.search.domain.vo.SearchVO;
 import com.hope.music.search.service.ISearchService;
 import org.springframework.stereotype.Service;
@@ -20,5 +21,11 @@ public class SearchServiceImpl implements ISearchService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public SearchVO search(String keyword, int page, int pageSize) {
         return searchDao.search(keyword == null ? "" : keyword, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public CatalogPageVO<SearchVO.SingerVO> searchSingers(String keyword, int page, int pageSize) {
+        return searchDao.searchSingers(keyword, page, pageSize);
     }
 }

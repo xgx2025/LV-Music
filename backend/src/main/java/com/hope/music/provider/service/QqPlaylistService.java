@@ -10,6 +10,10 @@ import tools.jackson.databind.JsonNode;
 import java.net.URI;
 import java.util.*;
 
+import static com.hope.music.provider.service.QqSongMapper.first;
+import static com.hope.music.provider.service.QqSongMapper.text;
+import static com.hope.music.provider.service.QqSongMapper.toSong;
+
 /** QQ library adapter and bounded, complete snapshot imports without audio duplication. */
 @Service
 public class QqPlaylistService {
@@ -30,7 +34,7 @@ public class QqPlaylistService {
             if (!songs.isArray() || songs.size() > 100) throw invalid();
             var normalized = new LinkedHashMap<String, Song>();
             for (JsonNode raw : songs) {
-                Song entry = song(raw);
+                Song entry = toSong(raw);
                 normalized.putIfAbsent(entry.providerSongId(), entry);
             }
             return List.copyOf(normalized.values());
@@ -164,7 +168,7 @@ public class QqPlaylistService {
             JsonNode all = detail.path("songlist");
             total = Math.max(all.size(), detail.path("total_song_num").asInt(all.size()));
             var normalized = new ArrayList<Song>();
-            for (int i = offset; i < Math.min(all.size(), offset + limit); i++) normalized.add(song(all.get(i)));
+            for (int i = offset; i < Math.min(all.size(), offset + limit); i++) normalized.add(toSong(all.get(i)));
             more = offset + normalized.size() < total || detail.path("hasmore").asInt(0) == 1;
             if (offset + normalized.size() < all.size()) more = true;
             // hasmore describes an incomplete upstream list, not an endless next page after the last song.
@@ -172,41 +176,10 @@ public class QqPlaylistService {
             return new SongPage(List.copyOf(normalized), total, offset, offset + normalized.size(), more);
         }
         List<Song> normalized = new ArrayList<>();
-        for (JsonNode raw : songs) normalized.add(song(raw));
+        for (JsonNode raw : songs) normalized.add(toSong(raw));
         return new SongPage(List.copyOf(normalized), total, offset, offset + songs.size(), more);
     }
 
-    private static Song song(JsonNode raw) {
-        String mid = first(raw, "mid", "songmid");
-        if (!mid.matches("[A-Za-z0-9]{1,100}")) throw invalid();
-        String media = first(raw.path("file"), "media_mid", "mediaMid");
-        if (media.isEmpty()) media = first(raw, "mediaMid", "media_mid");
-        if (!media.matches("[A-Za-z0-9]{0,100}")) media = "";
-        String title = first(raw, "title", "name", "songname");
-        String albumMid = first(raw.path("album"), "mid", "albummid");
-        if (albumMid.isEmpty()) albumMid = first(raw, "albummid");
-        String albumName = first(raw.path("album"), "title", "name");
-        if (albumName.isEmpty()) albumName = first(raw, "albumname");
-        int seconds = Math.max(0, raw.path("interval").asInt(0));
-        String duration = "%d:%02d".formatted(seconds / 60, seconds % 60);
-        var singers = new ArrayList<Singer>();
-        JsonNode source = raw.path("singer").isArray() ? raw.path("singer") : raw.path("singers");
-        for (JsonNode singer : source) {
-            String name = first(singer, "name", "title", "singername");
-            if (!name.isBlank()) singers.add(new Singer(first(singer, "mid", "id", "singermid"), name, null));
-        }
-        String cover = albumMid.matches("[A-Za-z0-9]{1,100}") ? "https://y.gtimg.cn/music/photo_new/T002R300x300M000" + albumMid + ".jpg" : null;
-        return new Song("qq:" + mid, "qq", mid, media, title.isBlank() ? "未知歌曲" : title, duration,
-                albumMid, albumName, cover, null, 0, false, List.copyOf(singers));
-    }
-    private static String first(JsonNode raw, String... fields) {
-        for (String field : fields) { String value = text(raw, field); if (!value.isBlank()) return value; }
-        return "";
-    }
-    private static String text(JsonNode raw, String field) {
-        JsonNode value = raw.path(field);
-        return value.isString() || value.isNumber() ? value.asString("") : "";
-    }
     private static String safeImage(String raw) {
         if (raw.isEmpty() || raw.length() > 1000) return null;
         try {

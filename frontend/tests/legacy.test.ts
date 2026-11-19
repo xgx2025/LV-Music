@@ -17,6 +17,30 @@ it("resolves old public resources through Boot and keeps unsafe schemes blocked"
   );
   expect(coverUrl("javascript:alert(1)")).toBeUndefined();
 });
+it("loads legacy singer filenames through Boot and preserves existing avatar paths", async () => {
+  const { coverUrl } = await adapter();
+  const { search } = await import("../src/api/search");
+  const avatarPaths = [
+    "11.png",
+    "/static/images/singerAvatars/12.png",
+    "/api/v1/assets/image/00000000-0000-0000-0000-000000000011.png",
+    "https://images.example.test/avatar.png",
+    null,
+  ];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+    code: 0,
+    data: { singers: avatarPaths.map(avatar => ({ avatar })) },
+  })));
+
+  const { singers } = await search("歌手");
+  expect(singers.map(singer => coverUrl(singer.avatar))).toEqual([
+    "https://app.example.test/api/v1/assets/static/images/singerAvatars/11.png",
+    "https://app.example.test/api/v1/assets/static/images/singerAvatars/12.png",
+    `https://app.example.test${avatarPaths[2]}`,
+    avatarPaths[3],
+    undefined,
+  ]);
+});
 it('samples QQ album covers through the fixed same-origin artwork endpoint', async () => {
   const { coverSamplingUrl } = await adapter();
   expect(coverSamplingUrl('https://y.gtimg.cn/music/photo_new/T002R300x300M000003DFRzD192KKD.jpg'))

@@ -64,6 +64,20 @@ class QqMusicConnectionHttpTest {
                 if (token != null) HEADERS.add(token);
                 int status = mode.equals("offline") ? 502 : 200;
                 Object body = Map.of("code", 200);
+                if (path.equals("/search")) {
+                    URI uri = exchange.getRequestURI();
+                    int page = query(uri, "page", 1);
+                    var items = queryText(uri, "type").equals("singer")
+                            ? List.of(Map.of("singerMID", "singer1", "singerName", "测试歌手", "singerPic", "//y.gtimg.cn/avatar.jpg"))
+                            : rawSongs(page - 1, 1);
+                    body = Map.of("code", 200, "items", items, "total", 2, "more", page == 1);
+                }
+                if (path.equals("/singer/songs")) {
+                    URI uri = exchange.getRequestURI();
+                    int offset = query(uri, "offset", 0);
+                    if (!queryText(uri, "mid").equals("singer1")) status = 422;
+                    body = Map.of("code", 200, "songs", rawSongs(offset, 1), "more", offset == 0);
+                }
                 if (path.equals("/login/channels")) body = Map.of("code", 200, "data", Map.of("channels", List.of("qqmusic", "qq", "wechat"), "sessionMode", mode.equals("sealed") ? "sealed" : "stored"));
                 if (path.equals("/login/qr/key")) body = Map.of("code", 200, "data", Map.of("unikey", "upstream-key-" + IDS.incrementAndGet()));
                 if (path.equals("/login/qr/create")) body = Map.of("code", 200, "data", Map.of("qrimg", mode.equals("bad-image") ? "https://tracking.invalid/qr" : IMAGE));
@@ -184,6 +198,38 @@ class QqMusicConnectionHttpTest {
     void connect(String token) throws Exception {
         String id = start(token); ok(call("POST", "/login/" + id + "/check", null, token));
     }
+
+    @Test void catalogueSearchAndSingerSongsUseAnonymousCallsAndPlaybackIdentifiers() throws Exception {
+        String search = "/search?source=qq&keyword=fixture&limit=1";
+        var result = catalogue(search + "&page=2");
+        assertThat(result.statusCode()).isEqualTo(200);
+        assertThat(result.body()).doesNotContain("musickey", "must-not-leak");
+        var data = JSON.readTree(result.body()).path("data");
+        var song = data.path("items").get(0);
+        assertThat(song.path("provider").asString()).isEqualTo("qq");
+        assertThat(song.path("providerSongId").asString()).isEqualTo("mid1");
+        assertThat(song.path("mediaMid").asString()).isEqualTo("media1");
+        assertThat(data.path("more").asBoolean()).isFalse();
+
+        var singer = JSON.readTree(catalogue(search + "&type=singer").body()).path("data").path("items").get(0);
+        assertThat(singer.path("id").asString()).isEqualTo("singer1");
+        assertThat(singer.path("avatar").asString()).isEqualTo("https://y.gtimg.cn/avatar.jpg");
+        var tracks = catalogue("/qq/singers/singer1/songs?page=2&limit=1");
+        assertThat(tracks.statusCode()).isEqualTo(200);
+        assertThat(JSON.readTree(tracks.body()).path("data").path("items").get(0).path("providerSongId").asString()).isEqualTo("mid1");
+        assertThat(JSON.readTree(catalogue("/qq/singers/missing/songs").body()).path("data").path("items").isEmpty()).isTrue();
+        assertThat(HEADERS).isEmpty();
+
+        assertThat(catalogue(search.replace("fixture", "x".repeat(61))).statusCode()).isEqualTo(400);
+        mode = "offline";
+        assertThat(catalogue(search).statusCode()).isEqualTo(503);
+    }
+
+    private HttpResponse<String> catalogue(String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/catalog" + path))
+                .header("Authorization", "Bearer " + first).GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     @Test void dailyRecommendationsUseOnlyTheCurrentAccountsMusicSession() throws Exception {
         assertThat(call("GET", "/daily-songs", null, null).statusCode()).isEqualTo(401);
         connect(first);

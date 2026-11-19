@@ -31,7 +31,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', outside); document
         <RouterLink to="/qq-playlists" :class="{ selected: libraryActive }">我的音乐</RouterLink>
       </nav>
       <form class="site-search" role="search" @submit.prevent="emit('search', keyword.trim())">
-        <label class="sr-only" for="site-keyword">搜索本站歌曲、歌手或专辑</label><AppIcon name="search" /><input id="site-keyword" v-model="keyword" type="search" maxlength="200" placeholder="搜索本站音乐" /><button type="submit" aria-label="搜索音乐"><AppIcon name="search" /></button>
+        <label class="sr-only" for="site-keyword">搜索歌曲或歌手</label><AppIcon name="search" /><input id="site-keyword" v-model="keyword" type="search" maxlength="200" placeholder="搜索歌曲或歌手" /><button type="submit" aria-label="搜索音乐"><AppIcon name="search" /></button>
       </form>
       <div class="site-header-tools">
         <RouterLink class="site-queue" to="/queue" :aria-label="`播放队列，${player.queue.length} 首`" title="播放队列"><AppIcon name="list" /><span v-if="player.queue.length" class="site-queue-count">{{ player.queue.length > 99 ? '99+' : player.queue.length }}</span></RouterLink>

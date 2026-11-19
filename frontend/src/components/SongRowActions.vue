@@ -5,8 +5,8 @@ import { usePlayerStore } from "../stores/player";
 import AppIcon from "./AppIcon.vue";
 import FavoriteButton from "./FavoriteButton.vue";
 
-const props = defineProps<{ song: Song; showQueue?: boolean; showFavorite?: boolean; playbackDisabled?: boolean }>();
-defineEmits<{ enqueue: [song: Song] }>();
+const props = defineProps<{ song: Song; showQueue?: boolean; showFavorite?: boolean; playbackDisabled?: boolean; offerQqConnection?: boolean }>();
+defineEmits<{ enqueue: [song: Song]; connect: [song: Song] }>();
 const player = usePlayerStore();
 const current = computed(() => player.current && songKey(player.current) === songKey(props.song));
 const queued = computed(() => player.queue.some(item => songKey(item) === songKey(props.song)));
@@ -19,7 +19,8 @@ function play() {
 
 <template>
   <div class="song-actions">
-    <button type="button" class="row-play" :disabled="playbackDisabled" :title="playbackDisabled ? '请先连接 QQ 音乐账号' : playLabel" :aria-label="`${playLabel} ${song.songName}`" @click="play">
+    <button v-if="playbackDisabled && offerQqConnection" type="button" class="row-connect" :aria-label="`连接 QQ 音乐后播放 ${song.songName}`" @click="$emit('connect', song)">连接 QQ 音乐</button>
+    <button v-else type="button" class="row-play" :disabled="playbackDisabled" :title="playbackDisabled ? '请先连接 QQ 音乐账号' : playLabel" :aria-label="`${playLabel} ${song.songName}`" @click="play">
       <AppIcon :name="playIcon" />
     </button>
     <button v-if="showQueue" type="button" class="row-enqueue" :disabled="queued" :title="queued ? '已在播放队列' : '加入队列'" :aria-label="`${queued ? '已在播放队列' : '加入队列'} ${song.songName}`" @click="$emit('enqueue', song)">
