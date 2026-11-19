@@ -212,29 +212,3 @@ button[aria-pressed='true']:not(.record-button):not(.qq-library-card) { border-c
 }
 @media (max-width: 380px) { .profile-identity { flex-direction: column; } .auth-card { padding: 22px; } .song-actions { gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-/* Personal center keeps its own blue / teal glass atmosphere. */
-.app-shell.profile-glass-layout:not(.auth-layout) {
-  color: #f5f9ff;
-  background:
-    radial-gradient(ellipse at 18% 8%, #899eee36, transparent 48%),
-    radial-gradient(ellipse at 90% 65%, #6ce2b52b, transparent 50%),
-    linear-gradient(125deg, #344b91, #2c647f 52%, #268575);
-  background-attachment: fixed;
-}
-.app-shell.profile-glass-layout .site-header { background: #f6fbfbe8; border-color: #ffffff50; }
-.player.profile-glass-player:not(.expanded) {
-  color: #f3f8ff; --muted: #d2e3ed; --primary: #d1e1ff;
-  border-color: #ffffff30; background: #234d6bd9;
-  box-shadow: 0 -8px 30px #12324618;
-}
-.player.profile-glass-player:not(.expanded) .track-info small,
-.player.profile-glass-player:not(.expanded) .transport-buttons button,
-.player.profile-glass-player:not(.expanded) .player-tools { color: #dcebf3; }
-.player.profile-glass-player:not(.expanded) .play-button { color: #254d68; background: #a8e7da; }
-.player.profile-glass-player:not(.expanded) .play-button:hover:not(:disabled) { background: #d3f6ee; color: #234c5b; }
-.player.profile-glass-player:not(.expanded) :is(.track-info, .player-tools > button, .player-tools > a):hover { background: #ffffff16; color: #fff; }
-.player.profile-glass-player:not(.expanded) .cover-fallback { background: #ffffff20; color: #e1edff; }
-.player.profile-glass-player:not(.expanded) { --accent: #a0e1d3; }
-.player.profile-glass-player:not(.expanded) :is(.track-info, .player-tools > button, .player-tools > a) { color: #eaf4ff; }
-.player.profile-glass-player:not(.expanded) .player-tools > button[aria-pressed='true'] { background: #c7f6e826; color: #d2fff1; border-color: #a0e1d3; }

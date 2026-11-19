@@ -9,11 +9,27 @@ import { useSessionStore } from "../stores/session";
 import { updateProfile, musicianStatus, readFile, getProfile, getFavorites } from "../api/account";
 import { errorText } from "../api/servlet";
 import { coverUrl } from "../api/legacy";
+import listeningRoom from "../assets/profile-listening-room.webp";
+import recordSleeve from "../assets/profile-sleeve.webp";
+import cassette from "../assets/profile-cassette.webp";
 const session = useSessionStore(), router = useRouter();
-const dialog = ref<HTMLDialogElement>(), avatarInput = ref<HTMLInputElement>();
+const dialog = ref<HTMLDialogElement>(), avatarInput = ref<HTMLInputElement>(), editorBody = ref<HTMLElement>();
 const avatarReading = ref(false);
+const hoveredField = ref("");
+const focusedField = ref("");
+const fieldHint = computed(() => hoveredField.value || focusedField.value);
+function clearFieldHint() {
+  hoveredField.value = "";
+  focusedField.value = "";
+}
+function dismissFieldHint(event: KeyboardEvent) {
+  if (event.key === "Escape") clearFieldHint();
+}
 let avatarGeneration = 0;
-onBeforeUnmount(() => avatarGeneration++);
+onBeforeUnmount(() => {
+  avatarGeneration++;
+  window.removeEventListener("keydown", dismissFieldHint);
+});
 function closed() { avatarGeneration++; avatarReading.value = false; }
 function close() { if (!busy.value) dialog.value?.close(); }
 function backdrop(event: MouseEvent) {
@@ -22,25 +38,31 @@ function backdrop(event: MouseEvent) {
   if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
 }
 const status = ref(""), statusError = ref(""), busy = ref(false), error = ref(""), notice = ref("");
+const profileError = ref("");
 const favoriteCount = ref<number>();
 const draft = reactive({ username: "", gender: "未知", bio: "", avatarBase64: "" });
 const avatar = computed(() => coverUrl(session.user?.avatar || null));
+const creatorLabels: Record<string, string> = { approved: "认证音乐人", pending: "审核中", rejected: "申请未通过" };
+const creatorStatus = computed(() => creatorLabels[status.value]);
 async function loadStatus() {
   statusError.value = "";
   try { status.value = (await musicianStatus()).status; }
   catch (e) { statusError.value = errorText(e); }
 }
 onMounted(async () => {
+  window.addEventListener("keydown", dismissFieldHint);
   void loadStatus();
   void getFavorites(1).then(data => { favoriteCount.value = data.favorites.total; }).catch(() => {});
   try { session.updateUser((await getProfile()).user); }
-  catch (e) { error.value = errorText(e); }
+  catch (e) { profileError.value = errorText(e); }
 });
 function edit() {
   Object.assign(draft, { username: session.user?.username || "", gender: session.user?.gender || "未知", bio: session.user?.bio || "", avatarBase64: "" });
   avatarGeneration++; avatarReading.value = false;
   if (avatarInput.value) avatarInput.value.value = "";
-  error.value = ""; dialog.value?.showModal();
+  error.value = "";
+  dialog.value?.showModal();
+  editorBody.value?.scrollTo(0, 0);
 }
 async function avatarChange(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
@@ -71,114 +93,512 @@ const date = computed(() => {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString("zh-CN");
 });
+const accountFields = computed(() => [
+  { label: "邮箱", icon: "mail-solid", value: session.user?.email || "未设置" },
+  { label: "用户 ID", icon: "id-card", value: session.user?.id },
+  { label: "注册时间", icon: "calendar", value: date.value },
+  { label: "性别", icon: "gender", value: session.user?.gender || "未设置" },
+] as const);
 </script>
 <template>
-  <section v-if="session.user" class="profile-page glass-profile">
-    <div class="profile-card">
-      <div class="profile-status"><span class="pill"><AppIcon :name="status === 'approved' ? 'check-circle' : status === 'pending' ? 'clock' : 'music'" />{{ status === 'approved' ? '认证音乐人' : status === 'pending' ? '审核中' : status === 'rejected' ? '申请未通过' : status === 'normal' ? '普通用户' : '资格待确认' }}</span></div>
-      <div class="profile-heading"><span class="eyebrow">YOUR LISTENING SPACE</span><h1>个人中心</h1><p>关于你，也关于你的音乐。</p></div>
-      <p v-if="error && !dialog?.open" role="alert" class="form-error">{{ error }}</p>
-      <div class="profile-identity"><div class="profile-avatar"><img v-if="avatar" :src="avatar" alt="用户头像" /><span v-else>{{ session.user.username.slice(0, 1) }}</span></div><div><h3>{{ session.user.username }}</h3><p><AppIcon name="mail-solid" />{{ session.user.email }}</p><div class="profile-badges"><span><AppIcon name="calendar" />注册时间: {{ date }}</span><RouterLink to="/favorites"><AppIcon name="music" />收藏歌曲: {{ favoriteCount ?? "—" }}</RouterLink><span><AppIcon name="gender" />{{ session.user.gender || '未设置' }}</span></div></div></div>
-      <div class="profile-bio"><h4><AppIcon name="comment-outline" />个人简介</h4><p>{{ session.user.bio || '该用户尚未填写个人简介' }}</p></div>
-      <dl class="profile-details"><dt><AppIcon name="id-card" />用户ID</dt><dd>{{ session.user.id }}</dd><dt><AppIcon name="mail-solid" />邮箱</dt><dd>{{ session.user.email }}</dd><dt><AppIcon name="user-circle" />用户名</dt><dd>{{ session.user.username }}</dd><dt><AppIcon name="gender" />性别</dt><dd>{{ session.user.gender || '未设置' }}</dd></dl>
-      <p v-if="statusError" class="form-error" role="alert">{{ statusError }} <button @click="loadStatus">重试资格查询</button></p>
-      <p v-if="notice" role="status">{{ notice }}</p>
-      <div class="profile-actions"><button class="danger-button" @click="logout"><AppIcon name="logout" />退出登录</button><RouterLink class="secondary-button" to="/musician"><AppIcon name="guitar" />{{ status === 'approved' ? '音乐人资料' : '申请成为音乐人' }}</RouterLink><button class="primary" @click="edit"><AppIcon name="edit" />编辑资料</button></div>
-      <div class="profile-shortcuts"><RouterLink to="/favorites"><AppIcon name="heart" />我的收藏</RouterLink><RouterLink to="/qq-playlists"><AppIcon name="music" />我的 QQ 歌单</RouterLink><RouterLink to="/upload"><AppIcon name="upload" />上传音乐</RouterLink></div>
-      <QqMusicConnection />
+  <section v-if="session.user" class="profile-workspace" aria-labelledby="profile-title">
+    <header class="profile-summary">
+      <img class="profile-cover" :src="listeningRoom" alt="" width="1728" height="616" fetchpriority="high" />
+      <div class="profile-summary-content">
+        <div class="profile-intro">
+          <div class="account-avatar">
+            <img v-if="avatar" :src="avatar" alt="用户头像" />
+            <span v-else aria-hidden="true">{{ session.user.username.slice(0, 1) }}</span>
+          </div>
+          <div class="profile-name">
+            <h1 id="profile-title">个人中心</h1>
+            <h2>{{ session.user.username }}</h2>
+            <span v-if="creatorStatus" class="creator-status" :data-status="status">{{ creatorStatus }}</span>
+          </div>
+        </div>
+        <p v-if="session.user.bio?.trim()" class="profile-summary-bio">{{ session.user.bio }}</p>
+        <button type="button" class="profile-edit" @click="edit">编辑资料</button>
+      </div>
+    </header>
+
+    <p v-if="profileError" role="alert" class="profile-feedback form-error">{{ profileError }}</p>
+    <p v-if="notice" role="status" class="profile-feedback">{{ notice }}</p>
+
+    <div class="profile-content">
+      <section class="profile-section profile-library" aria-labelledby="profile-music-title">
+        <h2 id="profile-music-title">我的音乐</h2>
+        <ul class="library-shelf">
+          <li>
+            <RouterLink to="/favorites">
+              <img :src="recordSleeve" alt="" width="640" height="458" />
+              <span class="shelf-label">我的收藏</span>
+              <span v-if="favoriteCount != null" class="shelf-meta">{{ favoriteCount }} 首</span>
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink to="/qq-playlists">
+              <img :src="cassette" alt="" width="640" height="458" />
+              <span class="shelf-label">我的 QQ 歌单</span>
+              <span class="shelf-meta">自建与收藏歌单</span>
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+
+      <section class="profile-section" aria-labelledby="profile-creator-title">
+        <h2 id="profile-creator-title">创作者</h2>
+        <ul class="profile-links">
+          <li><RouterLink to="/upload"><AppIcon name="upload" aria-hidden="true" /><span>上传音乐</span></RouterLink></li>
+          <li>
+            <RouterLink to="/musician">
+              <AppIcon name="guitar" aria-hidden="true" />
+              <span>{{ status === 'approved' ? '音乐人资料' : creatorStatus ? '查看音乐人申请' : '申请成为音乐人' }}</span>
+            </RouterLink>
+          </li>
+        </ul>
+        <p v-if="statusError" class="form-error" role="alert">
+          {{ statusError }} <button type="button" @click="loadStatus">重试资格查询</button>
+        </p>
+      </section>
+
+      <section class="profile-section profile-account" aria-labelledby="profile-account-title">
+        <h2 id="profile-account-title">账号与连接</h2>
+        <QqMusicConnection compact />
+        <details class="account-details" @toggle="clearFieldHint">
+          <summary>
+            <span>账号信息</span>
+            <span class="disclosure-action" aria-hidden="true">
+              <span class="when-closed">展开</span>
+              <span class="when-open">收起</span>
+            </span>
+          </summary>
+          <dl>
+            <template v-for="field in accountFields" :key="field.label">
+              <dt
+                class="account-field-key" tabindex="0"
+                @pointerenter="$event.pointerType !== 'touch' && (hoveredField = field.icon)"
+                @pointerleave="hoveredField = ''"
+                @focus="hoveredField = ''; focusedField = field.icon"
+                @blur="focusedField = ''"
+                @click="focusedField = field.icon"
+              >
+                <AppIcon :name="field.icon" />
+                <span class="sr-only">{{ field.label }}</span>
+                <span v-if="fieldHint === field.icon" class="account-field-hint" aria-hidden="true">{{ field.label }}</span>
+              </dt>
+              <dd>{{ field.value }}</dd>
+            </template>
+          </dl>
+        </details>
+        <button type="button" class="profile-logout" @click="logout">退出登录</button>
+      </section>
     </div>
-    <dialog ref="dialog" class="profile-dialog" aria-labelledby="edit-profile-title" @click="backdrop" @close="closed" @cancel="busy && $event.preventDefault()">
-      <button class="dialog-close" type="button" aria-label="关闭资料编辑" :disabled="busy" @click="close"><AppIcon name="close" /></button>
-      <form class="form-stack" @submit.prevent="save"><div class="dialog-heading"><h2 id="edit-profile-title">编辑个人资料</h2><p>更新你的个人信息</p></div>
-        <div class="profile-avatar-editor"><div class="profile-avatar"><img v-if="draft.avatarBase64 || avatar" :src="draft.avatarBase64 || avatar!" alt="头像预览" /><span v-else>{{ draft.username.slice(0, 1) }}</span></div><label class="avatar-upload-control"><AppIcon name="camera" />更换头像<input ref="avatarInput" type="file" class="sr-only" aria-label="头像" accept="image/png,image/jpeg,image/webp,image/gif" :disabled="busy" @change="avatarChange" /></label><small>{{ avatarReading ? '正在读取头像…' : '支持PNG、JPG、WebP或GIF，最大3MB' }}</small></div>
-        <label>用户名<input v-model="draft.username" required minlength="2" maxlength="20" :disabled="busy" /></label>
-        <label>性别<select v-model="draft.gender" :disabled="busy"><option>未知</option><option>男</option><option>女</option></select></label>
-        <label>个人简介<textarea aria-label="个人简介" v-model="draft.bio" maxlength="200" rows="4" :disabled="busy"></textarea><small>{{ draft.bio.length }}/200</small></label>
-        <p v-if="error" role="alert" class="form-error">{{ error }}</p>
-        <div class="button-group"><button type="button" :disabled="busy" @click="close">取消</button><button class="primary" :disabled="busy || avatarReading" type="submit"><AppIcon :name="busy ? 'spinner' : 'save'" />{{ busy ? '保存中…' : '保存资料' }}</button></div>
+
+    <dialog
+      ref="dialog"
+      class="profile-edit-dialog"
+      aria-labelledby="edit-profile-title"
+      @click="backdrop"
+      @close="closed"
+      @cancel="busy && $event.preventDefault()"
+    >
+      <form class="profile-editor" @submit.prevent="save">
+        <header class="profile-editor-header">
+          <h2 id="edit-profile-title">编辑个人资料</h2>
+          <button type="button" class="profile-editor-close" aria-label="关闭资料编辑" :disabled="busy" @click="close">
+            <AppIcon name="close" />
+          </button>
+        </header>
+
+        <div ref="editorBody" class="profile-editor-body">
+          <div class="profile-editor-avatar">
+            <div class="account-avatar account-avatar-preview">
+              <img v-if="draft.avatarBase64 || avatar" :src="draft.avatarBase64 || avatar" alt="头像预览" />
+              <span v-else aria-hidden="true">{{ draft.username.slice(0, 1) }}</span>
+            </div>
+            <div>
+              <label class="profile-upload">
+                更换头像
+                <input ref="avatarInput" type="file" class="sr-only" aria-label="更换头像"
+                  accept="image/png,image/jpeg,image/webp,image/gif" :disabled="busy" @change="avatarChange" />
+              </label>
+              <small aria-live="polite">{{ avatarReading ? '正在读取头像…' : 'PNG、JPG、WebP 或 GIF，最大 3 MB' }}</small>
+            </div>
+          </div>
+
+          <div class="profile-editor-fields">
+            <label>用户名<input v-model="draft.username" required minlength="2" maxlength="20" :disabled="busy" /></label>
+            <label>性别<select v-model="draft.gender" :disabled="busy"><option>未知</option><option>男</option><option>女</option></select></label>
+          </div>
+          <label>
+            个人简介
+            <textarea v-model="draft.bio" aria-label="个人简介" maxlength="200" rows="4" :disabled="busy"></textarea>
+            <small class="profile-editor-count">{{ draft.bio.length }}/200</small>
+          </label>
+        </div>
+
+        <footer class="profile-editor-footer">
+          <p v-if="error" role="alert" class="form-error">{{ error }}</p>
+          <div class="profile-editor-actions">
+            <button type="button" :disabled="busy" @click="close">取消</button>
+            <button class="primary" :disabled="busy || avatarReading" type="submit">{{ busy ? '保存中…' : '保存资料' }}</button>
+          </div>
+        </footer>
       </form>
     </dialog>
   </section>
 </template>
 
 <style scoped>
-.glass-profile { --primary: #c1dcff; --muted: #d5e5ee; --line: #ffffff26; }
-.glass-profile .profile-card {
-  position: relative; color: #f6f9ff; border: 1px solid #ffffff45;
-  background: linear-gradient(135deg, #ffffff23, #ffffff12);
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 24px 70px #102b4a24, inset 0 1px 0 #ffffff26;
+.profile-workspace {
+  --ink: #302c24;
+  --muted: #686454;
+  --line: #dbdacd;
+  --primary: #42583d;
+  --soft-surface: #eeeee6;
+  --profile-paper: #f6f1e6;
+  --profile-inset: clamp(18px, 3vw, 32px);
+  --display-font: 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+.profile-summary {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(270px, 25vw, 330px);
+  overflow: hidden;
   border-radius: 24px;
+  background: var(--profile-paper);
 }
-.glass-profile .profile-status .pill { color: #ffdce7; background: #f496b126; border: 1px solid #ffc4d331; }
-.glass-profile .profile-heading { text-align: center; margin-bottom: 36px; }
-.glass-profile .profile-heading .eyebrow { color: #b8e7e4; letter-spacing: .18em; }
-.glass-profile .profile-heading h1 { margin-block: 9px; font-size: 32px; }
-.glass-profile .profile-heading p { color: #d6e5f1; }
-.glass-profile .profile-avatar { background: linear-gradient(145deg, #b9d7ff3d, #96ead62e); border: 4px solid #d8edff40; box-shadow: 0 0 0 5px #c6e3ff0a, 0 8px 26px #183b5f20; color: #f0f9ff; }
-.glass-profile .profile-identity p { color: #d5e6f4; }
-.glass-profile .profile-badges { gap: 8px; }
-.glass-profile .profile-badges span, .glass-profile .profile-badges a { padding: 5px 10px; border: 1px solid #a9ccff30; background: #649af42b; color: #e1edff; }
-.glass-profile .profile-badges a { border-color: #9aebd834; background: #5ce1b426; color: #c7fff0; }
-.glass-profile .profile-badges span:last-child { border-color: #debeff35; background: #c398ee26; color: #f0e2ff; }
-.glass-profile .profile-badges a:hover { background: #5ce1b43f; }
-.glass-profile .profile-bio { background: #ffffff0d; border: 1px solid #ffffff24; border-radius: 15px; box-shadow: inset 0 1px 0 #ffffff0a; }
-.glass-profile .profile-bio h4 { color: #bfe5e4; }
-.glass-profile .profile-bio h4 .app-icon { color: #99dfd1; }
-.glass-profile .profile-bio p { color: #f2f7ff; }
-.glass-profile .profile-details { border-color: #ffffff24; }
-.glass-profile .profile-details dt { color: #c5dae9; }
-.glass-profile .profile-details dt .app-icon { color: #aed0ed; }
-.glass-profile .profile-actions { border-color: #ffffff24; }
-.glass-profile .profile-actions .primary { background: #476be5; border-color: #95b5ff5c; color: #fff; box-shadow: 0 5px 16px #18357224, inset 0 1px 0 #ffffff1a; }
-.glass-profile .profile-actions .primary:hover { background: #557cf4; border-color: #b4cbff; }
-.glass-profile .profile-actions .secondary-button { color: #fff1d6; background: #d8943326; border-color: #f4ce8d66; }
-.glass-profile .profile-actions .secondary-button:hover { color: #fff7e9; background: #e4a74d40; border-color: #f6d6a1; }
-.glass-profile .danger-button { color: #ffdae2; background: #eb97ab0d; border-color: #edb7c24d; }
-.glass-profile .danger-button:hover:not(:disabled) { color: #fff0f3; background: #ef91aa26; border-color: #f2bdca; }
-.glass-profile .profile-shortcuts { color: #e0ecf8; gap: 12px; }
-.glass-profile .profile-shortcuts a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 10px; }
-.glass-profile .profile-shortcuts a:nth-child(1) .app-icon { color: #ffb8cb; }
-.glass-profile .profile-shortcuts a:nth-child(2) .app-icon { color: #a7eee0; }
-.glass-profile .profile-shortcuts a:nth-child(3) .app-icon { color: #f6d397; }
-.glass-profile .profile-shortcuts a:hover { background: #ffffff12; color: #fff; }
-.glass-profile > .profile-card > .form-error { color: #ffd0da; }
-.glass-profile .profile-card > [role='status'] { color: #c1f7e8; }
-.glass-profile :deep(.qq-connection) { background: #ffffff0e; border: 1px solid #ffffff30; color: #f0f8ff; box-shadow: inset 0 1px 0 #ffffff10; }
-.glass-profile :deep(.qq-eyebrow) { color: #a4edda; }
-.glass-profile :deep(.qq-connection-state.connected) { color: #bffff0; background: #64dbb926; border: 1px solid #a1f1d838; }
-.glass-profile :deep(.qq-connection-actions > .primary) { color: #e2fff8; border-color: #a4e6d44d; background: #45bca82b; box-shadow: none; }
-.glass-profile :deep(.qq-connection-actions > .primary:hover) { background: #65d7bb40; border-color: #aceedc; }
-.glass-profile :deep(.qq-connection-actions > .danger-button) { color: #ffdae2; background: #ffffff08; border-color: #edb7c24d; }
-.glass-profile :deep(.qq-connection-actions > .danger-button:hover:not(:disabled)) { background: #ef91aa26; border-color: #f2bdca; }
-.glass-profile :deep(.qq-connection > .form-error) { color: #ffd0da; }
-/* A denser translucent layer keeps the editor legible over the page. */
-.glass-profile .profile-dialog { color: #f2f7ff; background: linear-gradient(145deg, #34547deb, #286d70f5); border: 1px solid #ffffff4d; backdrop-filter: blur(30px); box-shadow: 0 24px 90px #102b4a55, inset 0 1px 0 #ffffff20; }
-.glass-profile .profile-dialog::backdrop { background: #10283e80; backdrop-filter: blur(7px); }
-.glass-profile .dialog-close, .glass-profile .dialog-heading p, .glass-profile .profile-avatar-editor > small { color: #cfe4ef; }
-.glass-profile .dialog-close:hover { background: #ffffff12; color: #fff; }
-.glass-profile .form-stack label { color: #dbeaf5; }
-.glass-profile .form-stack :is(input, select, textarea) { color: #f5f9ff; background: #102d461f; border-color: #b8dded4d; }
-.glass-profile .form-stack :is(input, select, textarea):focus { border-color: #9bc8ff; box-shadow: 0 0 0 3px #9bc8ff1a; }
-.glass-profile .profile-dialog option { color: #f5f9ff; background: #2c556e; }
-.glass-profile .form-stack label.avatar-upload-control { color: #bcddff; }
-.glass-profile .profile-dialog .form-error { color: #ffd0da; }
-.glass-profile .profile-dialog .button-group > button { color: #e8f4ff; background: #ffffff0d; border-color: #ffffff40; }
-.glass-profile .profile-dialog .button-group > button:hover:not(:disabled) { background: #ffffff20; }
-.glass-profile .profile-dialog .button-group > .primary { color: #fff; background: #476be5; border-color: #95b5ff5c; }
-.glass-profile .profile-dialog .button-group > .primary:hover:not(:disabled) { background: #557cf4; }
-.glass-profile :focus-visible { outline-color: #c0e9ff; }
-@media(max-width: 760px) {
-  .glass-profile .profile-card { padding: 26px 22px; border-radius: 20px; }
-  .glass-profile .profile-heading { text-align: left; }
-  .glass-profile .profile-heading h1 { font-size: 28px; }
-  .glass-profile .profile-status { margin-bottom: 16px; }
-  .glass-profile .profile-actions > * { min-height: 44px; }
-  .glass-profile .profile-shortcuts { justify-content: start; gap: 4px; }
-  .glass-profile .profile-shortcuts a { padding-inline: 8px; }
+.profile-cover, .profile-summary::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-@media(prefers-reduced-transparency: reduce) {
-  .glass-profile .profile-card { background: #3a647d; }
-  .glass-profile .profile-dialog { background: #315e76; }
+.profile-cover { z-index: -2; object-fit: cover; object-position: 65% center; }
+.profile-summary::before {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(90deg, #fbf5e9f0, #fbf5e9e8 26%, #fbf5e999 41%, transparent 59%);
+}
+.profile-summary-content {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 18px;
+  width: 46%;
+  padding: clamp(26px, 4vw, 54px);
+  padding-right: 0;
+}
+.profile-intro { display: flex; align-items: center; gap: 15px; min-width: 0; max-width: 100%; }
+.profile-name { min-width: 0; }
+.profile-name h1 {
+  margin: 0 0 3px;
+  color: #575645;
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .12em;
+}
+.profile-name h2 {
+  margin: 0;
+  font: 600 clamp(2rem, 3.4vw, 3.15rem)/1.2 var(--display-font);
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 65px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #fff9e9;
+  border-radius: 50%;
+  color: #fff9e9;
+  background: #617359;
+  box-shadow: 0 2px 10px #403c2a20;
+  font: 500 1.65rem/1 var(--display-font);
+}
+.account-avatar img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.creator-status { display: inline-block; margin-top: 5px; color: #725013; font-size: .8rem; }
+.creator-status[data-status='approved'] { color: #305734; }
+.creator-status[data-status='rejected'] { color: #873e33; }
+.profile-summary-bio {
+  margin: 0;
+  color: #514a3b;
+  font-size: .94rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-edit, .profile-editor-actions .primary {
+  min-height: 44px;
+  padding-inline: 21px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fffdf6;
+  box-shadow: none;
+}
+.profile-edit:hover:not(:disabled), .profile-editor-actions .primary:hover:not(:disabled) {
+  background: #32472f;
+  color: #fff;
+}
+.profile-feedback { margin: 12px 0; font-size: .875rem; }
+.profile-feedback[role='status'] { color: #3a613f; }
+.profile-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 18px clamp(32px, 4vw, 58px);
+  margin: clamp(24px, 3vw, 38px) clamp(2px, .8vw, 10px) 0;
+}
+.profile-library { grid-row: span 2; }
+.profile-section { min-width: 0; }
+.profile-section h2 {
+  margin: 0 0 12px;
+  font: 600 1.18rem/1.4 var(--display-font);
+  letter-spacing: .04em;
+}
+.profile-library h2 { font-size: 1.45rem; }
+.library-shelf, .profile-links { list-style: none; margin: 0; padding: 0; }
+.library-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 22px);
+}
+.library-shelf a { display: grid; justify-items: start; border-radius: 15px; }
+.library-shelf img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+  border-radius: 15px;
+  background: #e4dac8;
+}
+.shelf-label { margin: 10px 2px 0; font-size: 1rem; font-weight: 600; }
+.shelf-meta { margin-inline: 2px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.library-shelf a:hover .shelf-label { color: var(--primary); text-decoration: underline; text-underline-offset: .25em; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .library-shelf img { transition: transform .22s ease-out, box-shadow .22s ease-out; }
+  .library-shelf a:hover img { transform: translateY(-2px); box-shadow: 0 6px 16px #4d413319; }
+}
+.profile-links { display: flex; flex-wrap: wrap; gap: 3px 16px; }
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  font-size: .875rem;
+}
+.profile-links a:hover { color: var(--primary); background: var(--soft-surface); }
+.profile-links .app-icon { margin: 0; color: #64755a; }
+.profile-account { border-top: 1px solid var(--line); padding-top: 16px; }
+.profile-account :deep(.qq-connection-compact) { padding-inline: 3px; }
+.profile-account :deep(.qq-connection-compact > .qq-connection-actions button) { border-radius: 999px; }
+.account-details {
+  margin-block: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #faf9f4;
+}
+.account-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account-details summary::-webkit-details-marker { display: none; }
+.disclosure-action { color: var(--primary); font-size: .8rem; font-weight: 500; }
+.account-details .when-open, .account-details[open] .when-closed { display: none; }
+.account-details[open] .when-open { display: inline; }
+.account-details summary:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .account-details summary:hover { background: var(--soft-surface); }
+  .account-details summary:hover .disclosure-action { text-decoration: underline; text-underline-offset: .2em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .account-details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size .16s ease-out, content-visibility .16s allow-discrete;
+    }
+    .account-details[open]::details-content { block-size: auto; }
+  }
+}
+.account-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.account-field-key {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  width: 32px;
+  min-height: 40px;
+  border-radius: 6px;
+  color: var(--primary);
+  cursor: help;
+}
+.account-field-key .app-icon { margin: 0; font-size: 1rem; }
+.account-field-hint {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 82%;
+  inset-block-end: calc(100% - 4px);
+  width: max-content;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #394b35;
+  color: #fffdf6;
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.account-field-key:first-of-type .account-field-hint {
+  inset-block: calc(100% - 4px) auto;
+}
+@media (pointer: coarse) {
+  .account-field-key { width: 44px; min-height: 44px; }
+}
+.account-details dd { margin: 0; padding-block: 6px; overflow-wrap: anywhere; }
+.profile-logout {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: #884b3f;
+  font-size: .85rem;
+}
+.profile-logout:hover:not(:disabled) { background: #f4eae4; color: #773d31; }
+.profile-workspace :focus-visible { outline-color: var(--primary); }
+
+.profile-edit-dialog {
+  --editor-height: min(680px, calc(100dvh - 28px));
+  --surface: #faf8f1;
+  position: fixed;
+  width: min(520px, calc(100% - 28px));
+  max-height: var(--editor-height);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 16px 56px #36332436;
+}
+.profile-edit-dialog::backdrop { background: #23271c80; }
+.profile-editor { display: flex; flex-direction: column; max-height: calc(var(--editor-height) - 2px); }
+.profile-editor-header, .profile-editor-footer {
+  flex: none;
+  padding: 10px var(--profile-inset);
+  background: var(--surface);
+}
+.profile-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-editor-header h2 { margin: 0; font: 600 1.3rem/1.4 var(--display-font); }
+.profile-editor-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+.profile-editor-close:hover:not(:disabled) { background: var(--soft-surface); }
+.profile-editor-body {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+  padding: 18px var(--profile-inset);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.profile-editor-avatar { display: flex; align-items: center; gap: 14px; }
+.account-avatar-preview { width: 56px; font-size: 1.25rem; }
+.profile-upload {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.profile-upload:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.profile-editor-avatar small { display: block; margin-top: 4px; }
+.profile-editor-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(84px, .45fr); gap: 12px; }
+.profile-editor-fields label, .profile-editor-body > label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; }
+.profile-editor-body :is(input:not([type='file']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: inherit;
+}
+.profile-editor-body textarea { resize: vertical; }
+.profile-editor-body small { color: var(--muted); font-size: .75rem; }
+.profile-editor-count { text-align: right; font-variant-numeric: tabular-nums; }
+.profile-editor-footer { border-top: 1px solid var(--line); }
+.profile-editor-footer .form-error { margin: 0 0 8px; font-size: .875rem; }
+.profile-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.profile-editor-actions button { min-height: 44px; border-radius: 999px; }
+@media (max-width: 760px) {
+  .profile-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .profile-library { grid-column: 1 / -1; grid-row: auto; }
+  .profile-account { border: 0; padding: 0; }
+}
+@media (max-width: 600px) {
+  .profile-summary { --photo-height: clamp(128px, 36vw, 194px); min-height: 0; border-radius: 20px; }
+  .profile-cover, .profile-summary::before { height: var(--photo-height); }
+  .profile-cover { object-position: 78% 62%; }
+  .profile-summary::before { background: linear-gradient(to top, var(--profile-paper), transparent 32%); }
+  .profile-summary-content {
+    width: 100%;
+    padding: calc(var(--photo-height) - 14px) 20px 20px;
+    gap: 12px;
+  }
+  .profile-content { grid-template-columns: minmax(0, 1fr); margin-inline: 2px; }
+  .profile-library { grid-column: auto; }
+  .profile-intro { gap: 12px; }
+  .account-avatar { width: 52px; font-size: 1.35rem; }
+  .profile-summary-bio { font-size: .875rem; }
+  .library-shelf img { aspect-ratio: 1.4; border-radius: 12px; }
+  .profile-account { padding-top: 18px; border-top: 1px solid var(--line); }
 }
 </style>

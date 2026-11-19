@@ -4,7 +4,7 @@ import { cancelQqTask, qqMusic, type QqChannel, type QqConnection, type QqQrTask
 import { useSessionStore } from "../stores/session";
 import { errorText } from "../api/servlet";
 
-const props = defineProps<{ dialogOnly?: boolean }>();
+const props = defineProps<{ dialogOnly?: boolean; compact?: boolean }>();
 const emit = defineEmits<{ changed: [] }>();
 const session = useSessionStore();
 const connection = ref<QqConnection>();
@@ -17,6 +17,13 @@ let generation = 0, taskToken = "", timer: ReturnType<typeof setTimeout> | undef
 const channelLabels: Record<QqChannel, string> = { qqmusic: "QQ 音乐 App", qq: "手机 QQ", wechat: "微信" };
 const image = computed(() => /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\r\n]+$/.test(task.value?.image || "") ? task.value?.image : undefined);
 const hint = computed(() => task.value?.state === "scanned" ? "已扫描，请在手机上确认连接" : task.value?.state === "expired" ? "二维码已失效" : "使用手机扫码，并在手机上确认");
+const compactStatus = computed(() => {
+  if (loading.value) return "查询中…";
+  if (!connection.value) return "状态暂不可用";
+  if (connection.value.connected) return connection.value.nickname ? `已连接 · ${connection.value.nickname}` : "已连接";
+  if (connection.value.needsReconnect) return "需要重新连接";
+  return connection.value.configured ? "未连接" : "暂未开放";
+});
 
 async function loadStatus() {
   const version = generation;
@@ -108,23 +115,35 @@ onBeforeUnmount(() => { disposed = true; stopTask(); });
 </script>
 
 <template>
-  <section :class="dialogOnly ? 'qq-connection-dialog-only' : 'qq-connection'" :aria-labelledby="dialogOnly ? undefined : 'qq-connection-title'">
+  <section
+    :class="dialogOnly ? 'qq-connection-dialog-only' : ['qq-connection', { 'qq-connection-compact': compact }]"
+    :aria-labelledby="dialogOnly ? undefined : 'qq-connection-title'"
+  >
     <template v-if="!dialogOnly">
-    <div class="qq-connection-heading"><div><span class="qq-eyebrow">音乐账号</span><h3 id="qq-connection-title">{{ connection?.connected ? 'QQ 音乐账号' : '连接 QQ 音乐' }}</h3></div><span class="qq-connection-state" :class="{ connected: connection?.connected }">{{ loading ? '查询中' : connection?.connected ? '已连接' : connection?.needsReconnect ? '需要重新连接' : '未连接' }}</span></div>
-    <p v-if="loading">正在查询连接状态…</p>
-    <p v-else-if="connection?.connected">{{ connection.nickname || '音乐账号' }}，你的音乐收藏已就绪。</p>
-    <p v-else-if="connection?.needsReconnect">{{ connection.nickname || 'QQ 音乐账号' }} 的连接已失效，请重新扫码连接。</p>
-    <p v-else-if="connection && !connection.configured">QQ 音乐连接暂未开放。</p>
-    <p v-else>扫码一次，把我喜欢、自建和收藏歌单带到律动。</p>
-    <div v-if="!connection?.connected && !loading" class="qq-connection-benefits"><span>读取 QQ 歌单</span><span>保存到本站</span><span>加入统一播放队列</span></div>
-    <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
-    <div class="qq-connection-actions">
-      <RouterLink v-if="connection?.connected" class="primary" to="/qq-playlists">管理 QQ 歌单</RouterLink>
-      <button v-if="error" :disabled="busy || loading" @click="loadStatus">重试查询</button>
-      <button v-if="connection?.configured && !connection.connected" class="primary" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : connection.needsReconnect ? '重新连接' : '连接账号' }}</button>
-      <button v-if="connection?.connected || connection?.needsReconnect" class="danger-button" :disabled="busy || loading" :aria-busy="busy" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
-    </div>
+      <div class="qq-connection-heading">
+        <div>
+          <span v-if="!compact" class="qq-eyebrow">音乐账号</span>
+          <h3 id="qq-connection-title">{{ compact ? 'QQ 音乐' : connection?.connected ? 'QQ 音乐账号' : '连接 QQ 音乐' }}</h3>
+          <p v-if="compact" class="qq-compact-status" :class="{ connected: connection?.connected }">{{ compactStatus }}</p>
+        </div>
+        <span v-if="!compact" class="qq-connection-state" :class="{ connected: connection?.connected }">{{ loading ? '查询中' : connection?.connected ? '已连接' : connection?.needsReconnect ? '需要重新连接' : '未连接' }}</span>
+      </div>
+      <template v-if="!compact">
+        <p v-if="loading">正在查询连接状态…</p>
+        <p v-else-if="connection?.connected">{{ connection.nickname || '音乐账号' }}，你的音乐收藏已就绪。</p>
+        <p v-else-if="connection?.needsReconnect">{{ connection.nickname || 'QQ 音乐账号' }} 的连接已失效，请重新扫码连接。</p>
+        <p v-else-if="connection && !connection.configured">QQ 音乐连接暂未开放。</p>
+        <p v-else>扫码一次，把我喜欢、自建和收藏歌单带到律动。</p>
+        <div v-if="!connection?.connected && !loading" class="qq-connection-benefits"><span>读取 QQ 歌单</span><span>保存到本站</span><span>加入统一播放队列</span></div>
+      </template>
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+      <p v-if="notice" role="status" :class="{ 'sr-only': compact }">{{ notice }}</p>
+      <div class="qq-connection-actions">
+        <RouterLink v-if="connection?.connected && !compact" class="primary" to="/qq-playlists">管理 QQ 歌单</RouterLink>
+        <button v-if="error" type="button" :disabled="busy || loading" @click="loadStatus">重试查询</button>
+        <button v-if="connection?.configured && !connection.connected" type="button" :class="{ primary: !compact }" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : connection.needsReconnect ? '重新连接' : '连接账号' }}</button>
+        <button v-if="connection?.connected || connection?.needsReconnect" type="button" class="danger-button" :disabled="busy || loading" :aria-busy="busy" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
+      </div>
     </template>
     <p v-else-if="error" class="form-error" role="alert">{{ error }}</p>
     <dialog ref="dialog" class="qq-dialog" aria-labelledby="qq-dialog-title" @cancel.prevent="closeDialog" @close="(task || qrBusy) && stopTask()">
@@ -159,6 +178,30 @@ onBeforeUnmount(() => { disposed = true; stopTask(); });
 .qq-qr-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qq-channel-select { display: flex; align-items: center; gap: 12px; }
 @media (max-width: 480px) { .qq-connection { padding: 18px; } .qq-dialog { padding: 24px; } }
+.qq-connection-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  margin: 0;
+  padding: 6px 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.qq-connection-compact .qq-connection-heading { grid-column: 1; grid-row: 1; display: block; }
+.qq-connection-compact h3 { margin: 0; font-size: .875rem; font-weight: 600; }
+.qq-connection-compact .qq-compact-status { margin: 2px 0 0; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.qq-connection-compact .qq-compact-status.connected { color: #246657; }
+.qq-connection-compact > .form-error { grid-column: 1 / -1; margin: 8px 0 0; font-size: .8rem; }
+.qq-connection-compact > .qq-connection-actions { grid-column: 2; grid-row: 1; justify-content: flex-end; margin: 0; }
+.qq-connection-compact > .qq-connection-actions button {
+  min-height: 44px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-size: .8rem;
+}
 </style>
 
 <style scoped>
