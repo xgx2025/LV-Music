@@ -290,7 +290,7 @@ async function connected() {
 .search-heading { margin-bottom: 18px; }
 .artist-back { display: inline-block; margin-bottom: 12px; color: var(--primary); font-size: .9rem; }
 .search-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-.search-controls .search-tabs { margin: 0; border: 0; }
+.search-controls .search-tabs { margin: 0; border: 0; overflow: visible; }
 .search-sources {
   order: 0;
   width: auto;
