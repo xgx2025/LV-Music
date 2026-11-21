@@ -1,7 +1,6 @@
 .listening-player.is-expanded[data-theme='dark'] { color-scheme: dark; }
 .listening-player.is-expanded[data-theme='light'] { color-scheme: light; color: var(--cover-lyric); --primary: var(--room-accent); }
 .listening-player[data-changing-theme='true'], .listening-player[data-changing-theme='true'] *, .listening-player[data-changing-theme='true'] *::before, .listening-player[data-changing-theme='true'] *::after { transition: none !important; }
-.room-header-actions { display: flex; align-items: center; gap: 8px; }
 .room-settings { position: relative; }
 .listening-player:has(.scene) .album-column { position: relative; isolation: isolate; }
 .listening-player:has(.scene) .album-column::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 48% -15% -7%; background: radial-gradient(ellipse at 40% 57%, var(--cover-surface) 12%, color-mix(in srgb,var(--cover-surface) 89%,transparent) 44%, transparent 74%); }
@@ -59,5 +58,5 @@
 .listening-player.is-expanded[data-theme='light'] .queue-backdrop { background: #26354730; }
 .listening-player.is-expanded[data-theme='light'] .room-mobile-tabs button { color: var(--cover-muted); }
 .listening-player.is-expanded[data-theme='light'] .room-mobile-tabs button[aria-pressed='true'] { color: var(--room-accent); }
-@media(max-width: 760px) { .room-header-actions { gap: 2px; } .listening-player .room-header .room-settings-toggle { padding-inline: 7px; } }
+@media(max-width: 760px) { .listening-player .room-header .room-settings-toggle { padding-inline: 7px; } }
 @media(prefers-reduced-transparency: reduce) { .listening-player.is-expanded[data-theme='light'] .listening-footer { background: var(--cover-surface); } }

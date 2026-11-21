@@ -69,7 +69,12 @@ function toggleQueue() { settingsOpen.value = false; if (!p.expanded) { p.expand
 function closeQueue() { queueOpen.value = false; void nextTick(() => host.value?.querySelector<HTMLElement>('.listening-queue-toggle')?.focus()); }
 watch(queueOpen, async open => { if (open) { await nextTick(); host.value?.querySelector<HTMLElement>('.room-queue header button')?.focus({ preventScroll: true }); } });
 function closeSettings() { settingsOpen.value = false; void nextTick(() => host.value?.querySelector<HTMLElement>('.room-settings-toggle')?.focus()); }
-watch(settingsOpen, async open => { if (open) { queueOpen.value = false; await nextTick(); host.value?.querySelector<HTMLElement>('.player-appearance-settings input:checked')?.focus({ preventScroll: true }); } });
+watch(settingsOpen, async open => {
+  if (!open) return;
+  queueOpen.value = false;
+  await nextTick();
+  host.value?.querySelector<HTMLElement>('#focus-listening')?.focus({ preventScroll: true });
+});
 function outsideSettings(event: PointerEvent) { if (settingsOpen.value && event.target instanceof Node && !host.value?.querySelector('.room-settings')?.contains(event.target)) settingsOpen.value = false; }
 function keyboard(event: KeyboardEvent) {
   if (event.key === 'Escape' && p.expanded && !document.querySelector('dialog[open]')) {
@@ -116,7 +121,22 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
       <header class="room-header" @touchstart.passive="gestureStart" @touchend.passive="gestureEnd" @touchcancel="gesture = undefined">
         <button class="room-collapse" aria-label="收起播放器" @click="p.expanded = false"><AppIcon name="chevron-down" /><span>收起</span></button>
         <div class="room-wordmark"><span class="room-brand">律动</span><span class="room-brand-line"></span><span>AFTER HOURS</span><span class="room-header-note">把这一刻，交给音乐。</span></div>
-        <div class="room-header-actions"><button class="room-focus" :aria-pressed="focused" @click="focused = !focused; queueOpen = false"><span class="focus-symbol" aria-hidden="true"></span>{{ focused ? '退出专注' : '专注聆听' }}</button><div class="room-settings"><button class="room-settings-toggle" type="button" aria-label="播放器设置" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button><Transition name="settings-reveal"><PlayerAppearanceSettings v-if="settingsOpen" :preference="preference" :mood="mood" @select-mood="mood = $event" :palette-status="paletteStatus" @retry="retryPalette" @change="preference = $event" @close="closeSettings" /></Transition></div></div>
+        <div class="room-settings">
+          <button class="room-settings-toggle" type="button" aria-label="播放器设置" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button>
+          <Transition name="settings-reveal">
+            <PlayerAppearanceSettings
+              v-if="settingsOpen"
+              v-model:focused="focused"
+              :preference="preference"
+              :mood="mood"
+              :palette-status="paletteStatus"
+              @select-mood="mood = $event"
+              @retry="retryPalette"
+              @change="preference = $event"
+              @close="closeSettings"
+            />
+          </Transition>
+        </div>
       </header>
       <div class="room-content">
         <main class="room-stage" :class="{ 'mobile-lyrics': mobileView === 'lyrics' }" @touchstart.passive="slideStart" @touchend.passive="slideEnd" @touchcancel="horizontalStart = undefined">

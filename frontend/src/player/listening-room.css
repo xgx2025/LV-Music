@@ -50,13 +50,10 @@ body:has(.listening-player.is-expanded) { overflow: hidden; }
 .room-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 3; touch-action: pan-x; }
 .listening-player .room-header button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 10px 13px; border: 1px solid transparent; color: #aeb5bd; background: transparent; box-shadow: none; font-size: 11px; font-weight: 400; border-radius: 8px; }
 .listening-player .room-header button:hover { color: #f3efe8; background: #ffffff06; }
-.listening-player.is-expanded .room-header button[aria-pressed='true'] { color: #e3c6ab; border-color: #d5b99e25; background: #d5b99e08; }
 .room-wordmark { display: flex; align-items: center; gap: 14px; font: 9px Georgia, serif; letter-spacing: .2em; color: #c0b7ac; }
 .room-wordmark .room-brand { color: #e9e6e0; font: 16px 'STSong', 'SimSun', serif; letter-spacing: .16em; }
 .room-brand-line { width: 1px; height: 12px; background: #ffffff20; }
 .room-wordmark .room-header-note { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); font: 10px/1.6 'PingFang SC', 'Microsoft YaHei UI', sans-serif; color: #abb1b7; letter-spacing: .18em; white-space: nowrap; }
-.focus-symbol { display: inline-block; width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 3px; position: relative; opacity: .8; }
-.focus-symbol::after { content: ''; position: absolute; inset: 3px; border: 1px solid currentColor; border-radius: 1px; }
 .room-content { display: grid; grid-template-columns: minmax(0, 1fr) 0fr; gap: 0; min-height: 0; position: relative; transition: grid-template-columns .4s, gap .4s; }
 .room-stage { container-type: size; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(64px, 9vw, 144px); min-height: 0; padding: 26px 42px; max-width: 1100px; width: 100%; margin: auto; height: 100%; max-height: 610px; }
 .album-column { align-self: center; width: 100%; max-width: min(310px, calc(100cqh - 204px)); justify-self: center; min-width: 0; transition: max-width .4s; }

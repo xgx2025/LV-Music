@@ -20,13 +20,12 @@
   font-size: 12px; color: var(--cover-near);
   transition: color .18s, background-color .18s, border-color .18s, transform .18s;
 }
-.listening-player .room-header :is(.room-focus, .room-settings-toggle) { border-color: var(--control-line); background: var(--control-surface); }
+.listening-player .room-header .room-settings-toggle { border-color: var(--control-line); background: var(--control-surface); }
 .listening-player .room-header button:hover { color: var(--room-accent); border-color: var(--control-line); background: var(--control-hover); }
 .listening-player .room-header button:active { transform: translateY(1px); }
-.listening-player .room-header button:is([aria-pressed='true'], [aria-expanded='true']) { color: var(--room-accent); border-color: color-mix(in srgb, var(--room-accent) 40%, transparent); background: var(--control-hover); }
+.listening-player .room-header button[aria-expanded='true'] { color: var(--room-accent); border-color: color-mix(in srgb, var(--room-accent) 40%, transparent); background: var(--control-hover); }
 .room-collapse .player-control-icon { width: 18px; height: 18px; }
 .listening-player .room-header .room-settings-toggle svg { width: 18px; height: 18px; }
-.focus-symbol { width: 15px; height: 15px; border-radius: 4px; }
 .listening-player .album-actions { gap: 10px; font-size: 11px; }
 .listening-player .album-actions a { min-height: 44px; padding-inline: 14px; border: 1px solid var(--control-line); border-radius: 10px; background: var(--control-surface); transition: background-color .18s, border-color .18s; }
 .listening-player .album-actions a:hover { background: var(--control-hover); border-color: color-mix(in srgb, var(--room-accent) 35%, transparent); }
@@ -49,7 +48,6 @@
 .listening-player .appearance-option-label { min-height: 24px; font-size: 11px; }
 @media(max-width: 760px) {
   .listening-player .room-header button { padding-inline: 10px; font-size: 11px; }
-  .listening-player .room-header-actions { gap: 6px; }
   .listening-player .room-header .room-settings-toggle { padding-inline: 10px; }
   .listening-player.is-expanded .listening-footer { padding: 8px 12px 14px; border-radius: 18px; }
   .listening-player .room-mobile-tabs { justify-self: center; gap: 3px; padding: 3px; border: 1px solid var(--control-line); border-radius: 12px; background: var(--control-surface); }

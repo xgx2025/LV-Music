@@ -4,11 +4,16 @@ import { moods, type ListeningMood } from '../player/listeningMood';
 import AppIcon from './AppIcon.vue';
 defineProps<{ preference: PlayerThemePreference; mood: ListeningMood; paletteStatus: 'idle' | 'loading' | 'ready' | 'unavailable' }>();
 defineEmits<{ change: [value: PlayerThemePreference]; selectMood: [value: ListeningMood]; close: []; retry: [] }>();
+const focused = defineModel<boolean>('focused', { required: true });
 const options: { value: PlayerThemePreference; label: string }[] = [{ value: 'dark', label: '暗色' }, { value: 'light', label: '亮色' }, { value: 'system', label: '跟随系统' }];
 </script>
 <template>
   <section id="player-appearance-settings" class="player-appearance-settings" aria-label="播放器设置">
     <header><h2>播放器设置</h2><button type="button" aria-label="关闭播放器设置" @click="$emit('close')"><AppIcon name="close" /></button></header>
+    <label class="focus-listening-option">
+      <span>专注聆听</span>
+      <input id="focus-listening" v-model="focused" type="checkbox" role="switch" />
+    </label>
     <fieldset><legend>外观主题</legend><div class="appearance-options"><label v-for="option in options" :key="option.value" class="appearance-option" :class="{ selected: preference === option.value }"><span class="appearance-swatch" :class="`swatch-${option.value}`" aria-hidden="true"><i></i><i></i><i></i></span><span class="appearance-option-label"><input type="radio" name="player-theme" :value="option.value" :checked="preference === option.value" @change="$emit('change', option.value)" />{{ option.label }}</span></label></div></fieldset>
     <p v-if="paletteStatus === 'unavailable'" role="status">封面配色暂不可用，正在使用默认配色。<button class="palette-retry" type="button" @click="$emit('retry')">重试取色</button></p><p v-else-if="paletteStatus === 'loading'" role="status">正在提取封面配色…</p><p v-else>封面配色随主题自动调整。</p>
     <fieldset class="mood-options"><legend>听歌氛围</legend>
@@ -39,6 +44,37 @@ const options: { value: PlayerThemePreference; label: string }[] = [{ value: 'da
 .player-appearance-settings header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .player-appearance-settings h2 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
 .player-appearance-settings header button { width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 8px; }
+.focus-listening-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: -8px 0 16px;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--cover-muted) 20%, transparent);
+  cursor: pointer;
+  font-size: 12px;
+}
+.focus-listening-option input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  padding: 0 3px;
+  border: 1px solid var(--cover-near);
+  border-radius: 12px;
+  color: var(--cover-near);
+  cursor: pointer;
+}
+.focus-listening-option input::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.focus-listening-option input:checked { border-color: var(--room-accent); background: var(--room-accent); color: var(--cover-on-accent); }
+.focus-listening-option input:checked::before { justify-self: end; }
+@media (forced-colors: active) {
+  .focus-listening-option input { appearance: auto; width: 18px; height: 18px; }
+  .focus-listening-option input::before { display: none; }
+}
 .player-appearance-settings fieldset { margin: 0; padding: 0; border: 0; }
 .player-appearance-settings legend { padding: 0; margin-bottom: 12px; color: var(--cover-near); font-size: 11px; }
 .appearance-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
