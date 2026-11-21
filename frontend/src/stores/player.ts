@@ -1,15 +1,17 @@
-import { computed, ref } from "vue";
+import { computed, onScopeDispose, ref, watch } from "vue";
 import { defineStore } from "pinia";
 import type { Song } from "../types";
 import { songKey } from "../types";
 import { qqMusic } from "../api/qqMusic";
 import { AudioEngine } from "../player/engine";
+import { playerStorage, type PlayMode } from "../player/persistence";
 import { prepareLegacy, type MediaSource } from "../api/legacy";
 import { useSessionStore } from "./session";
 import { RequestError } from "../api/http";
 
 export const usePlayerStore = defineStore("player", () => {
   const engine = new AudioEngine();
+  const session = useSessionStore();
   const buffering = ref(false), seekRevision = ref(0);
   const queue = ref<Song[]>([]),
     index = ref(-1),
@@ -20,7 +22,7 @@ export const usePlayerStore = defineStore("player", () => {
     volume = ref(0.75),
     message = ref(""),
     expanded = ref(false);
-  const playMode = ref<"sequence" | "single" | "random">("single");
+  const playMode = ref<PlayMode>("single");
   const preview = ref(false);
   const modeLabel = computed(() => ({ sequence: "顺序播放", single: "单曲循环", random: "随机播放" })[playMode.value]);
   let previousVolume = volume.value;
@@ -29,9 +31,12 @@ export const usePlayerStore = defineStore("player", () => {
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
   let loaded = false;
+  let pendingSeek = 0;
+  let checkpoint = 0;
+  let storage: ReturnType<typeof playerStorage> | undefined;
   // Isolated tests inject a resolver; the shipped UI resolves authenticated Boot media.
   let resolver = async (song: Song, signal: AbortSignal): Promise<MediaSource> => {
-    const session = useSessionStore(), version = session.revision;
+    const version = session.revision;
     if (!session.authenticated) throw new RequestError("http", "请先登录后播放音乐", 401);
     if (song.provider === "qq") {
       const source = await qqMusic.playback(song, signal);
@@ -46,24 +51,51 @@ export const usePlayerStore = defineStore("player", () => {
       return prepare();
     }
   };
-  engine.audio.volume = volume.value;
-  engine.audio.addEventListener("timeupdate", () => {
+
+  function savePlayback() {
+    checkpoint = position.value;
+    storage?.savePlayback({
+      currentKey: current.value && songKey(current.value),
+      position: checkpoint,
+      playMode: playMode.value,
+      volume: volume.value,
+      previousVolume,
+    });
+  }
+  function saveCurrentPosition() {
+    if (!loaded || pendingSeek) return;
     position.value = engine.audio.currentTime;
+    if (position.value !== checkpoint) savePlayback();
+  }
+  function applyPendingSeek() {
+    if (!pendingSeek || !Number.isFinite(engine.audio.duration) || engine.audio.duration <= 0) return;
+    engine.seek(pendingSeek < engine.audio.duration ? pendingSeek : 0);
+    pendingSeek = 0;
+    saveCurrentPosition();
+  }
+
+  engine.audio.addEventListener("timeupdate", () => {
+    if (!loaded || pendingSeek) return;
+    position.value = engine.audio.currentTime;
+    if (Math.abs(position.value - checkpoint) >= 2) savePlayback();
   });
   engine.audio.addEventListener("durationchange", () => {
     duration.value = Number.isFinite(engine.audio.duration)
       ? engine.audio.duration
       : 0;
+    applyPendingSeek();
   });
   engine.audio.addEventListener("waiting", () => { buffering.value = true; });
   engine.audio.addEventListener("seeking", () => { seekRevision.value++; });
   engine.audio.addEventListener("playing", () => {
+    if (!loaded) return;
     buffering.value = false;
     playing.value = true;
     message.value = preview.value ? "当前播放为试听片段" : "";
   });
   engine.audio.addEventListener("pause", () => {
     playing.value = false;
+    saveCurrentPosition();
   });
   engine.audio.addEventListener("error", () => {
     playing.value = false;
@@ -74,12 +106,13 @@ export const usePlayerStore = defineStore("player", () => {
   engine.audio.addEventListener("ended", () => {
     if (index.value < 0 || !current.value || !loaded) return;
     if (playMode.value === "single") {
-      engine.seek(0);
+      seek(0);
       void engine.play().catch(() => { playing.value = false; message.value = "浏览器未开始播放，请再次点击播放"; });
     } else void next();
   });
   function cycleMode() {
     playMode.value = playMode.value === "sequence" ? "single" : playMode.value === "single" ? "random" : "sequence";
+    savePlayback();
   }
   function next() {
     const count = queue.value.length;
@@ -98,6 +131,7 @@ export const usePlayerStore = defineStore("player", () => {
     const found = queue.value.findIndex((item) => songKey(item) === songKey(song));
     if (found >= 0) return found;
     queue.value.push(song);
+    storage?.saveQueue(queue.value);
     return queue.value.length - 1;
   }
   function enqueueMany(songs: Song[]) {
@@ -108,20 +142,23 @@ export const usePlayerStore = defineStore("player", () => {
       if (keys.has(key)) continue;
       keys.add(key); queue.value.push(song); added++;
     }
+    if (added) storage?.saveQueue(queue.value);
     return added;
   }
-  async function select(target: number) {
+  async function select(target: number, resumeAt = 0) {
     if (!queue.value[target]) return;
     controller?.abort();
     controller = new AbortController();
     const request = controller;
-    engine.clear();
     loaded = false;
+    pendingSeek = 0;
+    engine.clear();
     playing.value = false;
-    position.value = 0;
+    position.value = resumeAt;
     duration.value = 0;
     preview.value = false;
     index.value = target;
+    savePlayback();
     busy.value = true;
     message.value = "正在连接媒体服务…";
     try {
@@ -130,6 +167,8 @@ export const usePlayerStore = defineStore("player", () => {
       preview.value = source.preview === true;
       if (!(await engine.load(source)) || request.signal.aborted) return;
       loaded = true;
+      pendingSeek = resumeAt;
+      applyPendingSeek();
       await engine.play();
     } catch (error) {
       if (!request.signal.aborted)
@@ -141,7 +180,9 @@ export const usePlayerStore = defineStore("player", () => {
   }
   async function toggle() {
     if (busy.value) {
+      const resumeAt = position.value;
       stop();
+      position.value = resumeAt;
       return;
     }
     if (playing.value) engine.pause();
@@ -151,13 +192,14 @@ export const usePlayerStore = defineStore("player", () => {
       } catch {
         message.value = "浏览器未开始播放，请再次点击播放";
       }
-    } else if (current.value) await select(index.value);
+    } else if (current.value) await select(index.value, position.value);
     else if (queue.value.length) await select(0);
   }
   function stop() {
     controller?.abort();
-    engine.clear();
     loaded = false;
+    pendingSeek = 0;
+    engine.clear();
     busy.value = false;
     playing.value = false;
     position.value = 0;
@@ -178,14 +220,17 @@ export const usePlayerStore = defineStore("player", () => {
   function remove(target: number) {
     const song = queue.value[target];
     if (!song) return;
+    const removingCurrent = target === index.value;
     forgetRemoval();
     lastRemoval.value = { song, index: target };
     undoTimer = setTimeout(forgetRemoval, 6000);
-    if (target === index.value) {
+    if (removingCurrent) {
       stop();
       index.value = -1;
     } else if (target < index.value) index.value--;
     queue.value.splice(target, 1);
+    storage?.saveQueue(queue.value);
+    if (removingCurrent) savePlayback();
   }
   function undoRemoval() {
     const removed = lastRemoval.value;
@@ -194,12 +239,14 @@ export const usePlayerStore = defineStore("player", () => {
     const target = Math.min(removed.index, queue.value.length);
     if (target <= index.value) index.value++;
     queue.value.splice(target, 0, removed.song);
+    storage?.saveQueue(queue.value);
   }
   function setVolume(value: number) {
     if (!Number.isFinite(value)) return;
     volume.value = Math.min(1, Math.max(0, value));
     engine.audio.volume = volume.value;
     if (volume.value > 0) previousVolume = volume.value;
+    savePlayback();
   }
   function toggleMute() {
     setVolume(volume.value > 0 ? 0 : previousVolume);
@@ -209,7 +256,34 @@ export const usePlayerStore = defineStore("player", () => {
     stop();
     queue.value = [];
     index.value = -1;
+    storage?.saveQueue(queue.value);
+    savePlayback();
   }
+  function seek(value: number) {
+    if (!Number.isFinite(value)) return;
+    engine.seek(value);
+    saveCurrentPosition();
+  }
+
+  watch(() => session.authenticated ? session.user?.id : undefined, userId => {
+    saveCurrentPosition();
+    forgetRemoval();
+    if (loaded || busy.value || current.value) stop();
+    storage = userId ? playerStorage(userId) : undefined;
+    const saved = storage?.load();
+    queue.value = saved?.queue ?? [];
+    index.value = saved?.currentKey ? queue.value.findIndex(song => songKey(song) === saved.currentKey) : -1;
+    position.value = checkpoint = index.value >= 0 ? saved?.position ?? 0 : 0;
+    playMode.value = saved?.playMode ?? "single";
+    volume.value = saved?.volume ?? 0.75;
+    previousVolume = saved?.previousVolume ?? volume.value;
+    engine.audio.volume = volume.value;
+    expanded.value = false;
+  }, { immediate: true, flush: "sync" });
+
+  globalThis.addEventListener?.("pagehide", saveCurrentPosition);
+  onScopeDispose(() => globalThis.removeEventListener?.("pagehide", saveCurrentPosition));
+
   return {
     queue,
     index,
@@ -242,7 +316,7 @@ export const usePlayerStore = defineStore("player", () => {
     setVolume,
     toggleMute,
     clear,
-    seek: (value: number) => engine.seek(value),
+    seek,
     setResolver: (next: typeof resolver) => {
       resolver = next;
     },

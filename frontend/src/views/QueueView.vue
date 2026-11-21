@@ -19,7 +19,7 @@ const clearDialog = ref<HTMLDialogElement>();
         清空队列
       </button>
     </div>
-    <p class="subtle">队列保留在当前页面会话中，切换页面不会打断播放。</p>
+    <p class="subtle">队列保存在当前浏览器，同一账号重新登录后可继续使用。</p>
     <dialog ref="clearDialog" class="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
       <h2 id="clear-title">清空播放队列？</h2>
       <p id="clear-description">将移除 {{ player.queue.length }} 首歌曲并停止播放。</p>

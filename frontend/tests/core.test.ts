@@ -91,6 +91,97 @@ describe("request boundaries", () => {
   });
 });
 describe("persistent player and queue", () => {
+  it("restores ordered songs and muted playback preferences, then seeks after metadata loads", async () => {
+    const entries = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+    });
+    const session = useSessionStore();
+    session.user = { id: "listener", username: "Listener", email: "listener@example.test" };
+    session.accessToken = "session-token";
+    const player = usePlayerStore();
+    const qqSong = { ...song("1"), provider: "qq" as const, providerSongId: "qq-track", mediaMid: "qq-media" };
+    player.setResolver(async () => ({ url: "/fixture.wav" }));
+    player.enqueueMany([song("1"), qqSong, song("2")]);
+    await player.select(1);
+    player.seek(28);
+    player.cycleMode();
+    player.setVolume(0.42);
+    player.toggleMute();
+    expect([...entries.values()].join("")).not.toMatch(/fixture\.wav|session-token/);
+
+    setActivePinia(createPinia());
+    const newSession = useSessionStore();
+    newSession.user = session.user;
+    newSession.accessToken = "new-token";
+    const restored = usePlayerStore();
+    const resolve = vi.fn(async () => ({ url: "/fresh.wav" }));
+    restored.setResolver(resolve);
+    expect(restored.queue).toEqual([song("1"), qqSong, song("2")]);
+    expect(restored.current).toEqual(qqSong);
+    expect(restored.position).toBe(28);
+    expect(restored.playMode).toBe("random");
+    expect(restored.playing).toBe(false);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(restored.engine.audio.volume).toBe(0);
+    restored.toggleMute();
+    expect(restored.engine.audio.volume).toBe(0.42);
+
+    const audio = restored.engine.audio as unknown as FakeAudio;
+    audio.duration = NaN;
+    await restored.toggle();
+    expect(resolve).toHaveBeenCalledWith(qqSong, expect.any(AbortSignal));
+    expect(audio.currentTime).toBe(0);
+    audio.dispatchEvent(new Event("timeupdate"));
+    expect(restored.position).toBe(28);
+    audio.duration = 60;
+    audio.dispatchEvent(new Event("durationchange"));
+    expect(audio.currentTime).toBe(28);
+  });
+
+  it("isolates account queues and persists removal, undo, and clearing", async () => {
+    const entries = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+    });
+    const session = useSessionStore();
+    const signIn = (id: string) => {
+      session.user = { id, username: id, email: `${id}@example.test` };
+      session.accessToken = id;
+    };
+    const player = usePlayerStore();
+    player.setResolver(async () => ({ url: "/fixture.wav" }));
+    signIn("first");
+    player.enqueueMany([song("1"), song("2")]);
+    await player.select(1);
+    player.remove(0);
+    player.undoRemoval();
+    player.remove(0);
+    session.clear();
+    expect(player.queue).toEqual([]);
+    expect(player.playing).toBe(false);
+    expect(player.lastRemoval).toBeUndefined();
+
+    signIn("second");
+    expect(player.queue).toEqual([]);
+    player.enqueue(song("3"));
+    session.clear();
+    signIn("first");
+    expect(player.queue).toEqual([song("2")]);
+    expect(player.index).toBe(0);
+    player.clear();
+
+    session.clear();
+    signIn("second");
+    expect(player.queue).toEqual([song("3")]);
+    session.clear();
+    signIn("first");
+    expect(player.queue).toEqual([]);
+    expect(player.index).toBe(-1);
+  });
+
   it("manually skips in single-repeat and toggles the selected track without reloading", async () => {
     const player = usePlayerStore();
     const resolve = vi.fn(async () => ({ url: "/fixture.wav" }));

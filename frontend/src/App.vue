@@ -12,7 +12,6 @@ function globalSearch(q: string) {
 }
 const player = usePlayerStore();
 const session = useSessionStore(), route = useRoute(), router = useRouter();
-watch(() => session.revision, () => { player.clear(); player.expanded = false; }, { flush: "sync" });
 watch(() => session.authenticated, (loggedIn) => {
   if (!loggedIn && route.meta.public !== true) void router.replace({ path: "/login", query: { redirect: route.fullPath } });
 });
