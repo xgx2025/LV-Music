@@ -27,7 +27,7 @@
 ```text
 ListenToMusic
 ├── src/main/java/          Servlet、Service、DAO 与工具类
-├── src/main/resources/     配置模板、日志配置与 SQL
+├── src/main/resources/     旧站配置模板和日志配置
 ├── src/main/webapp/         旧站页面与静态资源
 ├── src/test/               Java 回归测试源码
 ├── frontend/               Vue 应用及前端测试源码
@@ -68,7 +68,7 @@ mvn -f backend/pom.xml clean verify
 java -jar backend/target/lvdong-backend-0.1.0-SNAPSHOT.jar
 ```
 
-新后端默认端口为8081，前端开发代理将 `/api` 转发到此端口。新前端无需启动旧 WAR；旧资源由 Boot 从显式配置的只读目录读取，原文件不自动搬迁。启动前按后端说明显式执行增量表结构。
+新后端默认端口为 8081，前端开发代理将 `/api` 转发到此端口。站内旧媒体由后端从配置的媒体目录读取。基础表结构与升级脚本统一位于 [`backend/src/main/resources/db/`](backend/src/main/resources/db/)，启动前按后端说明初始化或升级数据库。
 
 ## 使用说明
 

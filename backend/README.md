@@ -14,9 +14,10 @@
 
 ## 构建与运行
 
-需要 Java 21、Maven，以及具有现有业务表的 MySQL 数据库。
+需要 Java 21、Maven 和 MySQL 8。数据库脚本位于 [`src/main/resources/db/`](src/main/resources/db/)。
 
-首次启动前，必须在目标业务库执行增量脚本 `003_auth_sessions.sql`、`004_email_verifications.sql`、`005_musician_materials.sql`（位于 `src/main/resources/db/`）。仅填写环境变量不会创建这些表；缺少会话表时，即使密码正确也无法完成登录。不要重新导入初始化 SQL 覆盖已有数据。
+- **空库**：创建并选中数据库，从 [`000_base_schema.sql`](src/main/resources/db/000_base_schema.sql) 开始，按编号执行至 `005_musician_materials.sql`。启用 QQ 音乐时继续执行 `006` 和 `007`。
+- **已有业务库**：核对并补齐缺失的增量脚本。缺少评论点赞唯一索引时，`001` 会清理重复点赞并重算计数。缺少收藏唯一索引时，`002` 检测到重复记录会停止。在维护窗口执行这两项升级。
 
 首次使用时，将 [`.env.example`](.env.example) 复制为 `backend/.env`，填写 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`，`PORT` 可选（默认8081）。本地 `.env` 被 Git 忽略，不会打入 JAR，示例文件可随源码提交。
 
@@ -97,9 +98,9 @@ Boot 使用安全随机的不透明双令牌，只存 SHA-256 摘要。access �
 - 邮件使用 `SMTP_HOST/PORT/USER/PASSWORD/FROM`，默认465隐式TLS；587需启用STARTTLS并关闭隐式SSL。连接、读写均设超时，未配置或发送失败不会返回成功。
 - 识曲使用 `RECOGNITION_ENDPOINT/API_KEY/MODEL`，沿用星火HTTP推断方式，凭证不含Bearer前缀。识曲并非音频指纹识别，未配置返回503。
 - `STORAGE_ROOT`：新音频、公开图片/歌词及私有申请材料的独立目录。客户端文件名不参与路径生成；失败只清理本次创建的文件，不覆盖现有文件。
-- `LEGACY_STORAGE_ROOT`：已有图片和歌词的根目录，应包含 `static/`，仅用于只读访问。
-- `LEGACY_AUDIO_ROOT`：旧音频目录；未配置时沿用 `LEGACY_STORAGE_ROOT`。现有歌曲 audio_url 应指向该目录中的有效文件；不会自动复制或改写旧库路径。
-- `LEGACY_MIRROR_ROOT`：可选的已校验旧资源副本，内部为 `assets/static/` 和 `audio/`；优先读取副本，缺失时回退旧目录。保留旧根配置作为音频相对路径映射依据，无需改写数据库中的历史路径。副本应在切换前逐文件校验，原资源不自动删除。
+- `LEGACY_MIRROR_ROOT`：已校验的旧资源副本，内部为 `assets/static/` 和 `audio/`。使用副本时，把原音频根路径保留在 `LEGACY_AUDIO_ROOT` 中，使数据库中的历史绝对路径能映射到镜像。副本完整时可以省略 `LEGACY_STORAGE_ROOT`。
+- `LEGACY_STORAGE_ROOT`：可选的图片和歌词回退目录，包含 `static/`，仅供读取。
+- `LEGACY_AUDIO_ROOT`：历史音频路径的根目录，同时作为音频回退目录；省略时沿用 `LEGACY_STORAGE_ROOT`。
 - `HLS_ROOT_DIR`：全新的转换输出目录，禁止配置为现有旧站HLS目录；`FFMPEG_PATH` 指定可执行文件。
 
 `GET /api/v1/assets/...` 仅提供白名单图片和歌词，身份证材料及原始音频不公开。HLS通过 `/api/v1/media/hls?action=processMp3|checkStatus|serveHls` 访问，清单、密钥、切片均验证会话及歌曲审核状态。切片支持Range；原生HLS的查询令牌会传播至子请求，部署时使用HTTPS且避免记录查询凭证。转换保留有界队列、同歌去重、完整VOD和原子发布；新上传在数据库事务提交后自动进入有界转码队列，回滚不会转码；待审核歌曲即使已转码也不能公开读取。排队或转换失败不改变已成功提交的上传结果，审核发布后播放可重试；既有歌曲仍可在首次播放时按需转换。当前为单实例协调，不自动回收历史转换文件。
