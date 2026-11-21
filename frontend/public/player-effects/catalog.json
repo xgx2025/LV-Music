@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "releases": [
+    {
+      "id": "glass-refraction",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "玻璃折射",
+      "description": "封面边缘的切面轻轻错开影像，随播放移动高光。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/glass-refraction/1.0.0/manifest.json",
+      "preview": "/player-effects/glass-refraction/1.0.0/preview.svg",
+      "slot": "cover"
+    }
+  ]
+}

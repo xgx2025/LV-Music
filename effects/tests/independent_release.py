@@ -152,7 +152,7 @@ def exercise(page, browser_version, base, env):
     cmd("effects/glass-refraction/build.mjs",pack)
     cmd(*publish)
     cmd(*publish)
-    assert page.request.get(base + "/api/v1/player-effects").json()["data"]["releases"][0]["version"]=="1.0.0"
+    assert page.request.get(base + "/player-effects/catalog.json").json()["releases"][0]["version"]=="1.0.0"
     entry = pack / "renderer.mjs"
     original = entry.read_bytes()
     entry.write_bytes(original+b"\n// changed")
@@ -244,7 +244,7 @@ def exercise(page, browser_version, base, env):
     add.click()
     expect(remove).to_be_visible()
     assert any(path.endswith("1.1.0/renderer.mjs") and code==200 for code,path in requests)
-    cmd("effects/release.mjs","allow",ID,"1.0.0")
+    cmd("effects/release.mjs","allow",RUN / "player-effects",ID,"1.0.0")
     page.keyboard.press("Escape")
     page.locator(".room-settings-toggle").click()
     remove.click()
@@ -252,7 +252,6 @@ def exercise(page, browser_version, base, env):
     add.click()
     expect(remove).to_be_visible()
     # Simulate only the catalog and package origin failing. Auth and page shell remain reachable.
-    page.route("**/api/v1/player-effects", lambda route: route.abort())
     page.route("**/player-effects/**", lambda route: route.abort())
     page.reload()
     page.locator(".mini-track").click()
@@ -262,13 +261,22 @@ def exercise(page, browser_version, base, env):
     page.reload()
     page.locator(".mini-track").click()
     expect(layer.locator(":scope > img")).to_be_visible()
-    page.unroute("**/api/v1/player-effects")
     page.unroute("**/player-effects/**")
-    cmd("effects/release.mjs","allow",ID)
+    allow = ("effects/release.mjs","allow",RUN / "player-effects",ID)
+    catalog_path = RUN / "player-effects/catalog.json"
+    previous_catalog = catalog_path.read_bytes()
+    cmd(*allow,"9.9.9",success=False)
+    assert catalog_path.read_bytes() == previous_catalog
+    cmd(*allow)
     page.locator(".room-settings-toggle").click()
     expect(layer).to_have_count(0)
+    expect(add).to_have_count(0)
+    cmd(*allow,"1.0.0")
+    page.keyboard.press("Escape")
+    page.locator(".room-settings-toggle").click()
+    expect(add).to_be_visible()
     assert not errors,errors
-    relevant = [r for r in requests if r[1].startswith(("/api/v1/player-effects","/player-effects/"))]
+    relevant = [r for r in requests if r[1].startswith("/player-effects/")]
     evidence = dict(browser=browser_version,host=host_build.name,sha256=host_hash,plugin=ID+"/1.0.0",start=start["t"],end=end,requests=relevant,contrast=contrasts,frameIntervalsMs=[frame_before,frame_after])
     (RUN/"evidence.json").write_text(json.dumps(evidence,indent=2))
     print(json.dumps(evidence),flush=True)
@@ -276,8 +284,7 @@ def exercise(page, browser_version, base, env):
 
 def run():
     mysql_port, boot_port = free_port(), free_port()
-    env = {**os.environ, "DB_USERNAME":"root","DB_PASSWORD":"","EFFECTS_DATABASE":DB,
-           "EFFECTS_DB_HOST":"127.0.0.1","EFFECTS_DB_PORT":str(mysql_port),"EFFECTS_DB_USER":"root",
+    env = {**os.environ, "DB_USERNAME":"root","DB_PASSWORD":"",
            "DB_URL":f"jdbc:mysql://127.0.0.1:{mysql_port}/{DB}?useSSL=false&allowPublicKeyRetrieval=true",
            "STORAGE_ROOT":str(RUN),"LEGACY_STORAGE_ROOT":str(RUN),"LEGACY_AUDIO_ROOT":str(RUN),
            "HLS_ROOT_DIR":str(RUN/"hls"),"PORT":str(boot_port)}
@@ -299,7 +306,9 @@ def run():
         scripts = ROOT/"backend/src/main/resources/db"
         for script in sorted(scripts.glob("*.sql")):
             sql(script.read_text("utf-8"))
-        sql((scripts/"008_player_effects.sql").read_text())
+        static_root = RUN / "player-effects"
+        static_root.mkdir()
+        (static_root / "catalog.json").write_text(json.dumps({"complete":True,"releases":[]}))
         pwd = hashlib.md5(b"fixture-pass").hexdigest()
         media = RUN/"fixture.wav"
         subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=320:duration=180",str(media)],check=True)
@@ -311,7 +320,7 @@ def run():
         boot=start(["java","-jar",str(next((ROOT/"backend/target").glob("*.jar"))),"--server.address=127.0.0.1"])
         cleanup.callback(lambda: boot.wait(timeout=30))
         cleanup.callback(boot.terminate)
-        wait_until(lambda: urlopen(f"http://127.0.0.1:{boot_port}/api/v1/player-effects",timeout=1).status==200)
+        wait_until(lambda: urlopen(f"http://127.0.0.1:{boot_port}/api/v1/search?keyword=fixture",timeout=1).status==200)
         class Handler(SimpleHTTPRequestHandler):
             extensions_map={**SimpleHTTPRequestHandler.extensions_map,".mjs":"text/javascript"}
             def log_message(self,*args): pass

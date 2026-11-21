@@ -1,36 +1,37 @@
 # 官方播放氛围包
 
-应用先发布支持 v1 的宿主和目录 API。每个效果版本独立构建，静态卷通过同源 `/player-effects/` 提供文件。参考 [Nginx 配置](../deploy/frontend.nginx.conf)、[数据库增量脚本](../backend/src/main/resources/db/008_player_effects.sql)和[宿主契约](../design/player-effects/SPEC.md)。
+前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含「玻璃折射」1.0.0。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
 
 ## 构建和上架
 
-使用 Node.js 24、MySQL 8 客户端和一个新输出目录。以下命令在仓库根目录运行。维护工具读取 `EFFECTS_DATABASE`，使用 MySQL 客户端已有连接设置。可通过 `EFFECTS_LOGIN_PATH` 选择登录配置，或通过 `EFFECTS_DB_HOST`、`EFFECTS_DB_PORT`、`EFFECTS_DB_USER` 指定连接目标。
+使用 Node.js 24，从仓库根目录执行。第一条命令需要一个全新的输出目录。第二条命令把包发布到前端静态目录；更新已部署的站点时，将最后一个参数换成线上提供 `/player-effects/` 的文件系统目录。
 
 ```sh
 node effects/glass-refraction/build.mjs glass-package-1.0.0
-node effects/release.mjs publish glass-package-1.0.0 /srv/lvdong/player-effects
+node effects/release.mjs publish glass-package-1.0.0 frontend/public/player-effects
 ```
 
-`publish` 使用构建目录里的清单确定 ID 和版本。它校验 v1 清单、内置渲染器或模块导出、包内引用文件和场景的锁定依赖。上传目录与目标版本在同一文件系统，完整版本就位后才提交数据库发布状态。相同内容可重复执行。修改入口、图片或清单需要新版本号。静态文件就位后数据库写入失败，可以修复依赖并重试同一包。
+发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。
 
 ## 回滚和下架
 
-`allow` 的参数是这个作品允许被发现的完整版本列表。以下三条命令分别展示保留两个版本、回滚至 1.0.0 和下架整个作品。
+`allow` 接收静态根目录、作品 ID 以及允许展示的完整版本列表。例如，在已发布 1.0.0 和 1.1.0 后，可以保留两版、回滚、下架或恢复旧版。
 
 ```sh
-node effects/release.mjs allow glass-refraction 1.0.0 1.1.0
-node effects/release.mjs allow glass-refraction 1.0.0
-node effects/release.mjs allow glass-refraction
+node effects/release.mjs allow frontend/public/player-effects glass-refraction 1.0.0 1.1.0
+node effects/release.mjs allow frontend/public/player-effects glass-refraction 1.0.0
+node effects/release.mjs allow frontend/public/player-effects glass-refraction
+node effects/release.mjs allow frontend/public/player-effects glass-refraction 1.0.0
 ```
 
-版本列表在一个数据库事务中更新。仍在运行的实例继续使用已挂载的版本，下次启用重新选择兼容版本。整项下架后，打开设置重验目录会释放实例。浏览器仍可使用内置场景。
+回滚和下架通过更新快照生效，历史包文件可用于恢复。浏览器重开设置时获取最新目录；版本文件允许长期缓存。发布前端静态文件到其他服务器时，同样先传版本文件，最后更新目录。[Nginx 配置](../deploy/frontend.nginx.conf)
 
 ## 复核独立发布
 
-在 `frontend/` 执行 `npm test` 和 `npm run build`，并在根目录执行 `mvn -f backend/pom.xml verify`。Windows 的端到端验收另需 MySQL 8 服务端和客户端、FFmpeg、Edge、Python Playwright 及 Pillow。续播用例需要账号播放快照功能。
+在 `frontend/` 执行 `npm test` 和 `npm run build`，在根目录执行 `mvn -f backend/pom.xml verify`。端到端验收使用 Windows、Edge、Python Playwright、Pillow、FFmpeg 和临时 MySQL；其中 MySQL 用于账号和音频业务。续播用例需要账号播放快照功能。
 
 ```sh
 python -X utf8 effects/tests/independent_release.py
 ```
 
-脚本在 `target/` 下创建临时数据库、测试账号和音频，启动打包后的业务服务与生产前端。页面开始续播后才构建和上架插件。输出包含宿主 SHA-256、效果版本、HTTP 请求、播放位置、截图和帧间隔采样。本站音频通过 FFmpeg 和真实 HLS 管线送入浏览器。QQ 接口与音频使用测试夹具。
+验收脚本以空静态目录模拟尚未上架插件的站点。生产页面开始续播后才独立构建和发布，输出真实请求、主站 SHA-256、播放位置、截图和帧间隔采样。本站音频经过 FFmpeg 与浏览器 HLS 管线，QQ 链路使用本地测试夹具。

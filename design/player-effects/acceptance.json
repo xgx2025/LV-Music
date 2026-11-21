@@ -1,30 +1,30 @@
 {
   "browser": "157.0.4341.60",
-  "host": "index-pGtCkkMb.js",
-  "sha256": "fc88e544921c0d513f559f3b67319dd01e200f54b02cb13fa732df6389591bd9",
+  "host": "index-BAFaYvZy.js",
+  "sha256": "b1bec8939a4de93f646c63022171ff9647bbc761af5cc3155b7d5333eff5e8f2",
   "plugin": "glass-refraction/1.0.0",
-  "start": 80.019893,
-  "end": 82.312415,
+  "start": 80.019981,
+  "end": 82.62724,
   "requests": [
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
@@ -44,35 +44,31 @@
     ],
     [
       200,
-      "/player-effects/glass-refraction/1.0.0/preview.svg"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
-      "/api/v1/player-effects"
-    ],
-    [
-      200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
@@ -96,7 +92,7 @@
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
     ],
     [
       200,
@@ -104,7 +100,11 @@
     ],
     [
       200,
-      "/api/v1/player-effects"
+      "/player-effects/catalog.json"
+    ],
+    [
+      200,
+      "/player-effects/catalog.json"
     ]
   ],
   "contrast": [
@@ -141,8 +141,8 @@
   ],
   "frameIntervalsMs": [
     {
-      "p50": 8.300000000000182,
-      "p95": 25
+      "p50": 8.399999999999864,
+      "p95": 25.100000000000023
     },
     {
       "p50": 8.300000000000182,

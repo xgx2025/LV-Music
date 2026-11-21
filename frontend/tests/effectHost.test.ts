@@ -1,12 +1,13 @@
 import { effectScope, nextTick, ref, shallowRef } from 'vue';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useEffectHost } from '../src/player/effects/host';
+import { cachedCatalog, refreshCatalog } from '../src/player/effects/library';
+import published from '../public/player-effects/catalog.json';
 import { preferenceKey, restorePreferences } from '../src/player/effects/preferences';
 import type { Effect, Signals } from '../src/player/effects/contract';
 
 const { prepare } = vi.hoisted(() => ({prepare:vi.fn()}));
 vi.mock('../src/player/effects/runtime',() => ({FrameClock:class {},prepareLayer:prepare}));
-vi.mock('../src/api/http',() => ({apiRequest:async () => ({complete:true,releases:[]})}));
 const stored = new Map<string,string>();
 const signals = shallowRef<Signals>({position:80,line:12,reduced:false,visible:true,playing:false,focused:false,theme:'dark',trackKey:'local:A',seekRevision:0,lyricsView:false,primary:'#fff',paletteStatus:'idle'});
 const parent = {append:vi.fn()}, root = shallowRef({querySelector:()=>parent} as unknown as HTMLElement);
@@ -21,10 +22,22 @@ function layer(effect:Effect) {
 }
 beforeEach(() => {
   stored.clear();
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({complete:true,releases:[]})));
   vi.stubGlobal('localStorage',{getItem:(key:string)=>stored.get(key) ?? null,setItem:(key:string,v:string)=>stored.set(key,v)});
   prepare.mockReset().mockImplementation(async e=>layer(e));
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it('重开设置从同源静态文件读取完整快照，损坏的响应保留上次目录', async () => {
+  const fetchFile = vi.mocked(fetch);
+  fetchFile.mockResolvedValueOnce(Response.json(published));
+  const signal = new AbortController().signal;
+  expect(await refreshCatalog(signal)).toEqual(published.releases);
+  expect(fetchFile).toHaveBeenCalledWith('/player-effects/catalog.json',expect.objectContaining({cache:'no-store',signal}));
+  fetchFile.mockResolvedValueOnce(Response.json({releases:[]}));
+  await expect(refreshCatalog(signal)).rejects.toThrow('未取得完整发布目录');
+  expect(cachedCatalog()).toEqual(published.releases);
+});
 
 it.each([['none','original'],['sunset','sunset'],['rain','rain'],['print','print'],['obsolete','original']])('迁移 %s 且重复启动时优先恢复新版', (old,expected) => {
   stored.set('lvdong.player.listeningMood',old);

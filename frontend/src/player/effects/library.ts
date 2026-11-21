@@ -1,5 +1,5 @@
 import builtinData from './builtins.json';
-import { apiRequest } from '../../api/http';
+import { jsonRequest } from '../../api/http';
 import { check, choose, directory, validateCatalog, validateManifest, type Dependency, type Manifest, type Release } from './contract';
 import { read, save } from './preferences';
 
@@ -14,7 +14,9 @@ export function cachedCatalog(): Release[] {
   try { return catalog(read(cacheKey)); } catch { return []; }
 }
 export async function refreshCatalog(signal: AbortSignal) {
-  const snapshot = await apiRequest<unknown>('/api/v1/player-effects',signal);
+  const snapshot = await jsonRequest<unknown>('/player-effects/catalog.json', {
+    signal, cache: 'no-store', credentials: 'omit', redirect: 'error',
+  });
   const releases = catalog(snapshot);
   signal.throwIfAborted();
   save(cacheKey,snapshot);

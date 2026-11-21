@@ -108,8 +108,3 @@ Boot 使用安全随机的不透明双令牌，只存 SHA-256 摘要。access �
 `mvn -f backend/pom.xml verify` 执行隔离数据库与HTTP回归；已安装FFmpeg时使用 `-Pmedia-regression` 额外验证真实转换、长音频、解码、失败重试和鉴权。隔离邮件/识曲替身不代表真实投递或外部服务验收，真实MySQL、Safari和部署拓扑仍需联调。
 
 旧站独立 WebSocket 广播示例同时提供 `/websocket` 与 `/api/v1/websocket`，保持连接提示与文本广播行为，默认同源访问；它不提供音乐业务通知或聊天历史。开发代理已开启 WebSocket，生产代理需支持 Upgrade。
-
-
-## 播放氛围目录
-
-在已选择的 MySQL 库执行 `src/main/resources/db/008_player_effects.sql` 后，`GET /api/v1/player-effects` 提供完整发布快照。空目录也能使用内置场景。安装脚本可重复执行。官方版本的构建、上架和撤回见[独立发布说明](../effects/README.md)。
