@@ -1,0 +1,189 @@
+[
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "original-light",
+    "label": "封面映影",
+    "slot": "background",
+    "renderer": {
+      "kind": "builtin",
+      "id": "original-light"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "sunset-light",
+    "label": "落日与群山",
+    "slot": "background",
+    "renderer": {
+      "kind": "builtin",
+      "id": "sunset-light"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "city",
+    "label": "霓虹远景",
+    "slot": "background",
+    "renderer": {
+      "kind": "builtin",
+      "id": "city"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "rainfall",
+    "label": "斜雨",
+    "slot": "ambient",
+    "renderer": {
+      "kind": "builtin",
+      "id": "rainfall"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "reflection",
+    "label": "路面倒影",
+    "slot": "ambient",
+    "renderer": {
+      "kind": "builtin",
+      "id": "reflection"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "contour",
+    "label": "声纹山脊",
+    "slot": "background",
+    "renderer": {
+      "kind": "builtin",
+      "id": "contour"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "effect",
+    "id": "groove",
+    "label": "乐句刻线",
+    "slot": "lyric-edge",
+    "renderer": {
+      "kind": "builtin",
+      "id": "groove"
+    },
+    "settings": [],
+    "requires": []
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "scene",
+    "id": "original",
+    "label": "原始听音室",
+    "effects": [
+      {
+        "id": "original-light",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "scene",
+    "id": "sunset",
+    "label": "落日侧影",
+    "effects": [
+      {
+        "id": "sunset-light",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "scene",
+    "id": "rain",
+    "label": "雨夜靠窗",
+    "effects": [
+      {
+        "id": "city",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      },
+      {
+        "id": "reflection",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      },
+      {
+        "id": "rainfall",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "hostApiMajor": 1,
+    "version": "1.0.0",
+    "kind": "scene",
+    "id": "print",
+    "label": "声纹拓印",
+    "effects": [
+      {
+        "id": "contour",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      },
+      {
+        "id": "groove",
+        "version": "1.0.0",
+        "major": 1,
+        "params": {}
+      }
+    ]
+  }
+]

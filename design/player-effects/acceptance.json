@@ -1,0 +1,152 @@
+{
+  "browser": "157.0.4341.60",
+  "host": "index-pGtCkkMb.js",
+  "sha256": "fc88e544921c0d513f559f3b67319dd01e200f54b02cb13fa732df6389591bd9",
+  "plugin": "glass-refraction/1.0.0",
+  "start": 80.019893,
+  "end": 82.312415,
+  "requests": [
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/preview.svg"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/manifest.json"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/glass-still.svg"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/renderer.mjs"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/preview.svg"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.1.0/preview.svg"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.1.0/manifest.json"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.1.0/glass-still.svg"
+    ],
+    [
+      404,
+      "/player-effects/glass-refraction/1.1.0/renderer.mjs"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.1.0/renderer.mjs"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ],
+    [
+      200,
+      "/player-effects/glass-refraction/1.0.0/preview.svg"
+    ],
+    [
+      200,
+      "/api/v1/player-effects"
+    ]
+  ],
+  "contrast": [
+    [
+      "dark",
+      "white",
+      7.88
+    ],
+    [
+      "light",
+      "white",
+      7.01
+    ],
+    [
+      "dark",
+      "near-black",
+      7.88
+    ],
+    [
+      "light",
+      "near-black",
+      7.01
+    ],
+    [
+      "light",
+      "red",
+      7.02
+    ],
+    [
+      "dark",
+      "red",
+      7.23
+    ]
+  ],
+  "frameIntervalsMs": [
+    {
+      "p50": 8.300000000000182,
+      "p95": 25
+    },
+    {
+      "p50": 8.300000000000182,
+      "p95": 8.400000000000091
+    }
+  ]
+}

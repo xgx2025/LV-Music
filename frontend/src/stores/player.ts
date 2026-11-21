@@ -10,6 +10,7 @@ import { RequestError } from "../api/http";
 
 export const usePlayerStore = defineStore("player", () => {
   const engine = new AudioEngine();
+  const buffering = ref(false), seekRevision = ref(0);
   const queue = ref<Song[]>([]),
     index = ref(-1),
     playing = ref(false),
@@ -54,7 +55,10 @@ export const usePlayerStore = defineStore("player", () => {
       ? engine.audio.duration
       : 0;
   });
+  engine.audio.addEventListener("waiting", () => { buffering.value = true; });
+  engine.audio.addEventListener("seeking", () => { seekRevision.value++; });
   engine.audio.addEventListener("playing", () => {
+    buffering.value = false;
     playing.value = true;
     message.value = preview.value ? "当前播放为试听片段" : "";
   });
@@ -211,6 +215,8 @@ export const usePlayerStore = defineStore("player", () => {
     index,
     current,
     playing,
+    buffering,
+    seekRevision,
     busy,
     position,
     duration,

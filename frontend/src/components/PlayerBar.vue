@@ -14,10 +14,7 @@ import LyricsPanel from "./LyricsPanel.vue";
 import PlayerControls from "./PlayerControls.vue";
 import PlayerQueue from "./PlayerQueue.vue";
 import PlayerAppearanceSettings from './PlayerAppearanceSettings.vue';
-import RoomAtmosphere from './RoomAtmosphere.vue';
-import ListeningScene from './ListeningScene.vue';
-import GrooveStrip from './GrooveStrip.vue';
-import { useListeningMood } from '../player/listeningMood';
+import { useEffectHost } from '../player/effects/host';
 import { usePlayerTheme } from '../player/usePlayerTheme';
 import { lightCoverAppearance } from '../player/coverPalette';
 const p = usePlayerStore(), session = useSessionStore(), route = useRoute();
@@ -25,9 +22,9 @@ provide('player-control-icons', true);
 const host = ref<HTMLElement>(), queueOpen = ref(false), focused = ref(false), mobileView = ref<'art' | 'lyrics'>('art');
 const settingsOpen = ref(false), changingTheme = ref(false);
 const { preference, theme } = usePlayerTheme();
-const mood = useListeningMood();
+
 const lyricStep = ref<number | null>(null);
-const printStep = computed(() => lyricStep.value ?? Math.floor(p.position / 4));
+
 let themeTimer: ReturnType<typeof setTimeout> | undefined;
 watch(theme, () => { changingTheme.value = true; clearTimeout(themeTimer); themeTimer = setTimeout(() => { changingTheme.value = false; }, 100); }, { flush: 'sync' });
 const background = computed(() => coverUrl(p.current?.coverUrl || null));
@@ -38,6 +35,15 @@ const themeStyle = computed(() => ({ '--player-cover-color': coverColor.value, '
 const artist = computed(() => p.current?.singers.map(s => s.name).join(' / ') || '让喜欢的声音，陪你片刻');
 const trackKey = computed(() => p.current ? songKey(p.current) : 'empty');
 const pageHidden = ref(false);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = ref(motionPreference.matches);
+function updateMotion() { reducedMotion.value = motionPreference.matches; }
+const effects = useEffectHost(host,computed(() => p.expanded),computed(() => ({
+  trackKey:trackKey.value,artwork:background.value,primary:appearance.value.accent,secondary:secondaryColor.value,
+  paletteStatus:paletteStatus.value,theme:theme.value,playing:p.playing && !p.buffering,position:p.position,
+  visible:p.expanded && !pageHidden.value,focused:focused.value,reduced:reducedMotion.value,
+  lyricsView:mobileView.value === 'lyrics',line:lyricStep.value,seekRevision:p.seekRevision,
+})));
 function updateVisibility() { pageHidden.value = document.hidden; }
 const loginLink = computed(() => ({ path: '/login', query: { redirect: route.fullPath } }));
 let returnFocus: HTMLElement | null = null, coverAnimation: Animation | undefined;
@@ -72,6 +78,7 @@ function closeSettings() { settingsOpen.value = false; void nextTick(() => host.
 watch(settingsOpen, async open => {
   if (!open) return;
   queueOpen.value = false;
+  void effects.refresh();
   await nextTick();
   host.value?.querySelector<HTMLElement>('#focus-listening')?.focus({ preventScroll: true });
 });
@@ -83,7 +90,7 @@ function keyboard(event: KeyboardEvent) {
   }
   if (p.expanded && event.key === 'Tab') {
     const scope = queueOpen.value && matchMedia('(max-width: 1199px)').matches ? host.value?.querySelector('.room-queue') : host.value;
-    const elements = [...scope?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]') || []].filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+    const elements = [...scope?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex="0"]') || []].filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
     const first = elements[0], last = elements[elements.length - 1];
     if (event.shiftKey && document.activeElement === first) { last?.focus(); event.preventDefault(); }
     else if (!event.shiftKey && document.activeElement === last) { first?.focus(); event.preventDefault(); }
@@ -110,14 +117,13 @@ function toggleExpanded() { if (Date.now() >= suppressClickUntil) p.expanded = !
 let horizontalStart: { x: number; y: number } | undefined;
 function slideStart(event: TouchEvent) { const t = event.touches[0]; horizontalStart = t && event.touches.length === 1 ? { x: t.clientX, y: t.clientY } : undefined; }
 function slideEnd(event: TouchEvent) { const t = event.changedTouches[0], start = horizontalStart; horizontalStart = undefined; if (!t || !start || event.touches.length) return; const dx = t.clientX - start.x, dy = t.clientY - start.y; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) mobileView.value = dx < 0 ? 'lyrics' : 'art'; }
-onMounted(() => { updateVisibility(); document.addEventListener('visibilitychange', updateVisibility); document.addEventListener('keydown', keyboard); document.addEventListener('pointerdown', outsideSettings); });
-onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateVisibility); document.removeEventListener('keydown', keyboard); document.removeEventListener('pointerdown', outsideSettings); releaseBackground(); coverAnimation?.cancel(); clearTimeout(themeTimer); });
+onMounted(() => { motionPreference.addEventListener('change',updateMotion); updateVisibility(); document.addEventListener('visibilitychange', updateVisibility); document.addEventListener('keydown', keyboard); document.addEventListener('pointerdown', outsideSettings); });
+onBeforeUnmount(() => { motionPreference.removeEventListener('change',updateMotion); document.removeEventListener('visibilitychange', updateVisibility); document.removeEventListener('keydown', keyboard); document.removeEventListener('pointerdown', outsideSettings); releaseBackground(); coverAnimation?.cancel(); clearTimeout(themeTimer); });
 </script>
 <template>
-  <section ref="host" class="listening-player" :class="{ 'is-expanded': p.expanded, 'is-playing': p.playing, 'is-focused': focused, 'queue-open': queueOpen, 'motion-suspended': pageHidden }" :data-cover-palette="paletteStatus" :data-theme="theme" :data-changing-theme="changingTheme || undefined" :role="p.expanded ? 'dialog' : 'region'" :aria-modal="p.expanded ? true : undefined" :aria-label="p.expanded ? '流光听音室' : '常驻播放器'" :style="themeStyle">
+  <section ref="host" class="listening-player" :class="{ 'is-expanded': p.expanded, 'is-playing': p.playing, 'is-focused': focused, 'queue-open': queueOpen, 'decoration-off': !effects.prefs.value.enabled, 'motion-suspended': pageHidden || p.buffering }" :data-cover-palette="paletteStatus" :data-theme="theme" :data-changing-theme="changingTheme || undefined" :role="p.expanded ? 'dialog' : 'region'" :aria-modal="p.expanded ? true : undefined" :aria-label="p.expanded ? '流光听音室' : '常驻播放器'" :style="themeStyle">
     <template v-if="p.expanded">
-      <RoomAtmosphere :artwork="background" :track-key="trackKey" :primary="appearance.accent" :secondary="secondaryColor" :palette-status="paletteStatus" :playing="p.playing" />
-      <ListeningScene v-if="mood !== 'none'" :key="mood" :mood="mood" :step="mood === 'print' ? printStep : 0" :running="p.playing && !pageHidden" :lyrics-view="mobileView === 'lyrics'" />
+      <div class="effect-backdrop" aria-hidden="true"><div data-effect-slot="background"></div><div data-effect-slot="ambient"></div></div>
       <header class="room-header" @touchstart.passive="gestureStart" @touchend.passive="gestureEnd" @touchcancel="gesture = undefined">
         <button class="room-collapse" aria-label="收起播放器" @click="p.expanded = false"><AppIcon name="chevron-down" /><span>收起</span></button>
         <div class="room-wordmark"><span class="room-brand">律动</span><span class="room-brand-line"></span><span>AFTER HOURS</span><span class="room-header-note">把这一刻，交给音乐。</span></div>
@@ -128,9 +134,8 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
               v-if="settingsOpen"
               v-model:focused="focused"
               :preference="preference"
-              :mood="mood"
+              :effects="effects"
               :palette-status="paletteStatus"
-              @select-mood="mood = $event"
               @retry="retryPalette"
               @change="preference = $event"
               @close="closeSettings"
@@ -143,11 +148,11 @@ onBeforeUnmount(() => { document.removeEventListener('visibilitychange', updateV
           <div class="album-column">
             <div class="album-overline"><span><span class="session-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ p.busy ? '正在准备' : p.playing ? '正在聆听' : '等待旋律' }}</span><span>NO. {{ String(p.index + 1).padStart(2, '0') }}</span></div>
             <AlbumSleeve :track-key="trackKey" :cover="p.current?.coverUrl" :name="p.current?.songName" :playing="p.playing" :busy="p.busy" :disabled="!p.queue.length" @toggle="p.toggle()" />
-            <div class="album-imprint" aria-hidden="true"><span>SIDE A</span><GrooveStrip v-if="mood === 'print'" :step="printStep" /><span v-else class="imprint-rule"></span><span>{{ p.current?.duration || 'YOUR PRIVATE SESSION' }}</span></div>
+            <div class="album-imprint" aria-hidden="true"><span>SIDE A</span><span class="imprint-rule"></span><span>{{ p.current?.duration || 'YOUR PRIVATE SESSION' }}</span></div>
             <Transition name="track-change" mode="out-in"><div :key="trackKey" class="album-caption"><h1>{{ p.current?.songName || '下一首，留给你选择' }}</h1><p>{{ artist }}</p><span class="album-name">{{ p.current?.albumName || '属于你的片刻' }}</span></div></Transition>
             <div v-if="!p.current || p.current.provider !== 'qq'" class="album-actions"><FavoriteButton v-if="p.current && p.current.provider !== 'qq'" :song-id="p.current.songId" /><RouterLink v-if="p.current && p.current.provider !== 'qq'" :to="`/song/${p.current.songId}`">歌曲详情</RouterLink><RouterLink v-if="!p.current" to="/">发现音乐</RouterLink></div>
           </div>
-          <div class="room-lyric-column"><div class="lyric-section-label"><span class="lyric-label-title">随歌而行 <small>THE LYRICS</small></span></div><div class="room-lyrics-container"><LyricsPanel immersive @line-step="lyricStep = $event" :path="p.current?.lyricUrl" :qq-song-id="p.current?.provider === 'qq' ? p.current.providerSongId : undefined" /></div><div class="lyric-bottom-note"><GrooveStrip v-if="mobileView === 'lyrics' && mood === 'print'" class="mobile-print" :step="printStep" /><span v-if="p.busy || p.playing" class="lyric-live"><i :class="{ active: p.playing }"></i>{{ p.busy ? '正在准备音乐' : '此刻正在唱' }}</span></div></div>
+          <div class="room-lyric-column"><div class="lyric-section-label"><span class="lyric-label-title">随歌而行 <small>THE LYRICS</small></span></div><div class="room-lyrics-container"><LyricsPanel immersive @line-step="lyricStep = $event" :path="p.current?.lyricUrl" :qq-song-id="p.current?.provider === 'qq' ? p.current.providerSongId : undefined" /></div><div class="lyric-bottom-note"><span class="lyric-effect-edge" data-effect-slot="lyric-edge" aria-hidden="true"></span><span v-if="p.busy || p.playing" class="lyric-live"><i :class="{ active: p.playing }"></i>{{ p.busy ? '正在准备音乐' : '此刻正在唱' }}</span></div></div>
         </main>
         <button v-if="queueOpen" class="queue-backdrop" aria-label="关闭播放队列" tabindex="-1" @click="closeQueue"></button>
         <div class="room-queue-slot" :inert="!queueOpen"><Transition name="queue-reveal"><PlayerQueue v-if="queueOpen" @close="closeQueue" /></Transition></div>

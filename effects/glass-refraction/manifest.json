@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "version": "1.0.0",
+  "kind": "effect",
+  "id": "glass-refraction",
+  "label": "玻璃折射",
+  "slot": "cover",
+  "group": "cover-optics",
+  "renderer": {
+    "kind": "module",
+    "entry": "./renderer.mjs"
+  },
+  "requires": [
+    "backdrop-filter"
+  ],
+  "fallback": {
+    "kind": "image",
+    "src": "./glass-still.svg"
+  },
+  "settings": [
+    {
+      "key": "intensity",
+      "label": "折射强度",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.35
+    }
+  ],
+  "description": "封面边缘的切面轻轻错开影像，随播放移动高光。",
+  "preview": "./preview.svg",
+  "signals": [
+    "artwork",
+    "theme"
+  ]
+}

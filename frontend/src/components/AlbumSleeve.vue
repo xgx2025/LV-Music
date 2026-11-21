@@ -70,6 +70,7 @@ onBeforeUnmount(() => cancelAnimationFrame(pointerFrame));
           <span class="album-hover" aria-hidden="true"><AppIcon :name="busy ? 'stop' : playing ? 'pause' : 'play'" /></span>
         </button>
       </Transition>
+      <div class="cover-effects" data-effect-slot="cover" aria-hidden="true"></div>
     </div>
     <div class="sleeve-highlight" aria-hidden="true"></div>
     <div class="album-underlight" aria-hidden="true"></div>
