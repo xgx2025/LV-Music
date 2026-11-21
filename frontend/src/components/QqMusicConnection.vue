@@ -9,6 +9,7 @@ const emit = defineEmits<{ changed: [] }>();
 const session = useSessionStore();
 const connection = ref<QqConnection>();
 const loading = ref(true), busy = ref(false), error = ref(""), notice = ref("");
+const statusError = ref("");
 const dialog = ref<HTMLDialogElement>();
 const channels = ref<QqChannel[]>([]), selected = ref<QqChannel>("qqmusic");
 const task = ref<QqQrTask>();
@@ -17,19 +18,21 @@ let generation = 0, taskToken = "", timer: ReturnType<typeof setTimeout> | undef
 const channelLabels: Record<QqChannel, string> = { qqmusic: "QQ 音乐 App", qq: "手机 QQ", wechat: "微信" };
 const image = computed(() => /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\r\n]+$/.test(task.value?.image || "") ? task.value?.image : undefined);
 const hint = computed(() => task.value?.state === "scanned" ? "已扫描，请在手机上确认连接" : task.value?.state === "expired" ? "二维码已失效" : "使用手机扫码，并在手机上确认");
-const compactStatus = computed(() => {
-  if (loading.value) return "查询中…";
-  if (!connection.value) return "状态暂不可用";
-  if (connection.value.connected) return connection.value.nickname ? `已连接 · ${connection.value.nickname}` : "已连接";
+const connected = computed(() => !statusError.value && connection.value?.connected === true);
+const canConnect = computed(() => !!statusError.value || (connection.value?.configured === true && !connection.value.connected));
+const connectionStatus = computed(() => {
+  if (loading.value) return props.compact ? "查询中…" : "查询中";
+  if (statusError.value || !connection.value) return "状态暂不可用";
+  if (connection.value.connected) return props.compact && connection.value.nickname ? `已连接 · ${connection.value.nickname}` : "已连接";
   if (connection.value.needsReconnect) return "需要重新连接";
   return connection.value.configured ? "未连接" : "暂未开放";
 });
 
 async function loadStatus() {
   const version = generation;
-  loading.value = true; error.value = "";
+  loading.value = true; statusError.value = ""; error.value = "";
   try { const data = await qqMusic.status(); if (!disposed && version === generation) connection.value = data; }
-  catch (e) { if (!disposed && version === generation) error.value = errorText(e); }
+  catch (e) { if (!disposed && version === generation) statusError.value = errorText(e); }
   finally { if (!disposed && version === generation) loading.value = false; }
 }
 function stopTask() {
@@ -100,6 +103,7 @@ async function disconnect() {
     await qqMusic.disconnect();
     if (!disposed && version === generation) {
       connection.value = { configured: connection.value?.configured ?? true, connected: false, needsReconnect: false, nickname: null, connectedAt: null };
+      statusError.value = "";
       notice.value = "已断开 QQ 音乐连接"; emit("changed");
     }
   } catch (e) { if (!disposed && version === generation) error.value = errorText(e); }
@@ -107,7 +111,7 @@ async function disconnect() {
 }
 function retryCheck() { if (task.value) { qrError.value = ""; void poll(generation); } }
 watch(() => session.revision, () => {
-  closeDialog(); connection.value = undefined; error.value = ""; notice.value = "";
+  closeDialog(); connection.value = undefined; statusError.value = ""; error.value = ""; notice.value = "";
   if (session.authenticated && !props.dialogOnly) void loadStatus();
 });
 onMounted(() => { if (!props.dialogOnly) void loadStatus(); });
@@ -123,25 +127,27 @@ onBeforeUnmount(() => { disposed = true; stopTask(); });
       <div class="qq-connection-heading">
         <div>
           <span v-if="!compact" class="qq-eyebrow">音乐账号</span>
-          <h3 id="qq-connection-title">{{ compact ? 'QQ 音乐' : connection?.connected ? 'QQ 音乐账号' : '连接 QQ 音乐' }}</h3>
-          <p v-if="compact" class="qq-compact-status" :class="{ connected: connection?.connected }">{{ compactStatus }}</p>
+          <h3 id="qq-connection-title">{{ compact ? 'QQ 音乐' : connected ? 'QQ 音乐账号' : '连接 QQ 音乐' }}</h3>
+          <p v-if="compact" class="qq-compact-status" :class="{ connected }">{{ connectionStatus }}</p>
         </div>
-        <span v-if="!compact" class="qq-connection-state" :class="{ connected: connection?.connected }">{{ loading ? '查询中' : connection?.connected ? '已连接' : connection?.needsReconnect ? '需要重新连接' : '未连接' }}</span>
+        <span v-if="!compact" class="qq-connection-state" :class="{ connected }">{{ connectionStatus }}</span>
       </div>
       <template v-if="!compact">
         <p v-if="loading">正在查询连接状态…</p>
-        <p v-else-if="connection?.connected">{{ connection.nickname || '音乐账号' }}，你的音乐收藏已就绪。</p>
-        <p v-else-if="connection?.needsReconnect">{{ connection.nickname || 'QQ 音乐账号' }} 的连接已失效，请重新扫码连接。</p>
-        <p v-else-if="connection && !connection.configured">QQ 音乐连接暂未开放。</p>
-        <p v-else>扫码一次，把我喜欢、自建和收藏歌单带到律动。</p>
-        <div v-if="!connection?.connected && !loading" class="qq-connection-benefits"><span>读取 QQ 歌单</span><span>保存到本站</span><span>加入统一播放队列</span></div>
+        <template v-else-if="!statusError">
+          <p v-if="connection?.connected">{{ connection.nickname || '音乐账号' }}，你的音乐收藏已就绪。</p>
+          <p v-else-if="connection?.needsReconnect">{{ connection.nickname || 'QQ 音乐账号' }} 的连接已失效，请重新扫码连接。</p>
+          <p v-else-if="connection && !connection.configured">QQ 音乐连接暂未开放。</p>
+          <p v-else>扫码一次，把我喜欢、自建和收藏歌单带到律动。</p>
+          <div v-if="!connected" class="qq-connection-benefits"><span>读取 QQ 歌单</span><span>保存到本站</span><span>加入统一播放队列</span></div>
+        </template>
       </template>
-      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+      <p v-if="error || statusError" class="form-error" role="alert">{{ error || statusError }}</p>
       <p v-if="notice" role="status" :class="{ 'sr-only': compact }">{{ notice }}</p>
       <div class="qq-connection-actions">
-        <RouterLink v-if="connection?.connected && !compact" class="primary" to="/qq-playlists">管理 QQ 歌单</RouterLink>
-        <button v-if="error" type="button" :disabled="busy || loading" @click="loadStatus">重试查询</button>
-        <button v-if="connection?.configured && !connection.connected" type="button" :class="{ primary: !compact }" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : connection.needsReconnect ? '重新连接' : '连接账号' }}</button>
+        <RouterLink v-if="connected && !compact" class="primary" to="/qq-playlists">管理 QQ 歌单</RouterLink>
+        <button v-if="statusError" type="button" :disabled="busy || loading" @click="loadStatus">重试查询</button>
+        <button v-if="canConnect" type="button" :class="{ primary: !compact }" :disabled="busy || loading" @click="openDialog">{{ busy ? '正在处理…' : (statusError || connection?.needsReconnect) ? '重新连接' : '连接账号' }}</button>
         <button v-if="connection?.connected || connection?.needsReconnect" type="button" class="danger-button" :disabled="busy || loading" :aria-busy="busy" @click="disconnect">{{ busy ? '正在处理…' : '断开连接' }}</button>
       </div>
     </template>
