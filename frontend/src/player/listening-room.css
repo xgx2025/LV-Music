@@ -105,8 +105,9 @@ body:has(.listening-player.is-expanded) { overflow: hidden; }
 .lyric-bottom-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 22px; color: #949faa; font-size: 9px; letter-spacing: .03em; }
 .room-session-note { max-width: 1060px; width: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; color: #9ba4ae; font: 8px 'Consolas', monospace; letter-spacing: .16em; }
 .room-session-note i { font-style: normal; margin-inline: 6px; color: #65717c; }
-.listening-player.is-expanded .listening-footer { position: relative; display: block; max-width: 1060px; padding: 12px 24px 11px; border: 1px solid #ffffff12; border-top-color: #ffffff20; border-radius: 14px; background: linear-gradient(115deg, #c6c5b80a, #a7badc04); box-shadow: 0 14px 45px #0000001a, inset 0 1px #ffffff04; backdrop-filter: blur(24px); }
-.listening-player.is-expanded .listening-message { color: #e3c6ab; }
+/* Keep the controls in the final row as playback messages appear and clear above them. */
+.listening-player.is-expanded .listening-footer { grid-row: -2 / -1; position: relative; display: block; max-width: 1060px; padding: 12px 24px 11px; border: 1px solid #ffffff12; border-top-color: #ffffff20; border-radius: 14px; background: linear-gradient(115deg, #c6c5b80a, #a7badc04); box-shadow: 0 14px 45px #0000001a, inset 0 1px #ffffff04; backdrop-filter: blur(24px); }
+.listening-player.is-expanded .listening-message { grid-row: -3 / -2; margin: 0 auto 8px; color: #e3c6ab; }
 .room-queue-slot { min-width: 0; overflow: hidden; opacity: 0; transition: opacity .3s; padding-block: 18px; }
 .room-queue-slot > .room-queue { width: 300px; }
 .queue-open .room-content { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
