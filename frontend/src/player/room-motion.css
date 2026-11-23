@@ -55,9 +55,6 @@
 .queue-reveal-leave-active { transition: opacity .18s ease, translate .22s ease; }
 .queue-reveal-enter-from, .queue-reveal-leave-to { opacity: 0; translate: 16px 0; }
 .room-queue-list li { animation: queue-row-arrive .4s var(--room-ease) var(--row-delay, 0ms) both; }
-.settings-reveal-enter-active { transform-origin: top right; transition: opacity .18s ease, transform .25s var(--room-ease); }
-.settings-reveal-leave-active { transition: opacity .14s, transform .14s; }
-.settings-reveal-enter-from, .settings-reveal-leave-to { opacity: 0; transform: translateY(-6px) scale(.97); }
 
 @keyframes room-header-arrive { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes room-appear { from { opacity: 0; } to { opacity: 1; } }

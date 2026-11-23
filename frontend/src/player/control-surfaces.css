@@ -41,11 +41,6 @@
 .listening-player .room-queue-list li:hover .queue-remove, .listening-player .queue-remove:focus-visible { opacity: 1; }
 .listening-player .room-queue-list li[aria-current='true'] { box-shadow: inset 2px 0 var(--room-accent); }
 .listening-player .queue-song > .app-icon { width: 17px; height: 17px; }
-.listening-player .player-appearance-settings { padding: 20px; border-radius: 16px; }
-.listening-player .player-appearance-settings header button { min-width: 44px; min-height: 44px; width: 44px; height: 44px; padding: 12px; border-radius: 10px; }
-.listening-player .appearance-option { padding: 8px; border-radius: 10px; }
-.listening-player .appearance-option:hover { border-color: var(--room-accent); background: var(--control-hover); }
-.listening-player .appearance-option-label { min-height: 24px; font-size: 11px; }
 @media(max-width: 760px) {
   .listening-player .room-header button { padding-inline: 10px; font-size: 11px; }
   .listening-player .room-header .room-settings-toggle { padding-inline: 10px; }

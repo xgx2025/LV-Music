@@ -21,6 +21,7 @@ const p = usePlayerStore(), session = useSessionStore(), route = useRoute();
 provide('player-control-icons', true);
 const host = ref<HTMLElement>(), queueOpen = ref(false), focused = ref(false), mobileView = ref<'art' | 'lyrics'>('art');
 const settingsOpen = ref(false), changingTheme = ref(false);
+const settingsTab = ref<'appearance' | 'atmosphere'>('appearance');
 const { preference, theme } = usePlayerTheme();
 
 const lyricStep = ref<number | null>(null);
@@ -75,27 +76,34 @@ function toggleQueue() { settingsOpen.value = false; if (!p.expanded) { p.expand
 function closeQueue() { queueOpen.value = false; void nextTick(() => host.value?.querySelector<HTMLElement>('.listening-queue-toggle')?.focus()); }
 watch(queueOpen, async open => { if (open) { await nextTick(); host.value?.querySelector<HTMLElement>('.room-queue header button')?.focus({ preventScroll: true }); } });
 function closeSettings() { settingsOpen.value = false; void nextTick(() => host.value?.querySelector<HTMLElement>('.room-settings-toggle')?.focus()); }
-watch(settingsOpen, async open => {
-  if (!open) return;
-  queueOpen.value = false;
-  void effects.refresh();
-  await nextTick();
-  host.value?.querySelector<HTMLElement>('#focus-listening')?.focus({ preventScroll: true });
+watch(settingsOpen, open => {
+  if (open) {
+    queueOpen.value = false;
+    void effects.refresh();
+  }
 });
-function outsideSettings(event: PointerEvent) { if (settingsOpen.value && event.target instanceof Node && !host.value?.querySelector('.room-settings')?.contains(event.target)) settingsOpen.value = false; }
+function outsideSettings(event: PointerEvent) {
+  if (settingsOpen.value && event.target instanceof Element && !event.target.closest('#player-appearance-settings, .room-settings-toggle')) {
+    settingsOpen.value = false;
+  }
+}
 function keyboard(event: KeyboardEvent) {
-  if (event.key === 'Escape' && p.expanded && !document.querySelector('dialog[open]')) {
+  if (event.key === 'Escape' && p.expanded && !document.querySelector('dialog[open]:not(#player-appearance-settings)')) {
     if (settingsOpen.value) closeSettings(); else if (queueOpen.value) closeQueue(); else if (focused.value) focused.value = false; else p.expanded = false;
     event.preventDefault(); return;
   }
   if (p.expanded && event.key === 'Tab') {
-    const scope = queueOpen.value && matchMedia('(max-width: 1199px)').matches ? host.value?.querySelector('.room-queue') : host.value;
-    const elements = [...scope?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex="0"]') || []].filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+    const scope = settingsOpen.value ? host.value?.querySelector('#player-appearance-settings')
+      : queueOpen.value && matchMedia('(max-width: 1199px)').matches ? host.value?.querySelector('.room-queue') : host.value;
+    const controls = scope?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex="0"]');
+    const elements = [...controls || []].filter(el =>
+      el.tabIndex >= 0 && !el.closest('[inert]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+    );
     const first = elements[0], last = elements[elements.length - 1];
     if (event.shiftKey && document.activeElement === first) { last?.focus(); event.preventDefault(); }
     else if (!event.shiftKey && document.activeElement === last) { first?.focus(); event.preventDefault(); }
   }
-  if (event.code !== 'Space' || event.repeat || event.isComposing || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || route.meta.authLayout || !p.queue.length) return;
+  if (settingsOpen.value || event.code !== 'Space' || event.repeat || event.isComposing || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || route.meta.authLayout || !p.queue.length) return;
   if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, a, [contenteditable], [role="textbox"], [role="slider"]')) return;
   event.preventDefault(); void p.toggle();
 }
@@ -128,21 +136,20 @@ onBeforeUnmount(() => { motionPreference.removeEventListener('change',updateMoti
         <button class="room-collapse" aria-label="收起播放器" @click="p.expanded = false"><AppIcon name="chevron-down" /><span>收起</span></button>
         <div class="room-wordmark"><span class="room-brand">律动</span><span class="room-brand-line"></span><span>AFTER HOURS</span><span class="room-header-note">把这一刻，交给音乐。</span></div>
         <div class="room-settings">
-          <button class="room-settings-toggle" type="button" aria-label="播放器设置" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button>
-          <Transition name="settings-reveal">
-            <PlayerAppearanceSettings
-              v-if="settingsOpen"
-              v-model:focused="focused"
-              :preference="preference"
-              :effects="effects"
-              :palette-status="paletteStatus"
-              @retry="retryPalette"
-              @change="preference = $event"
-              @close="closeSettings"
-            />
-          </Transition>
+          <button class="room-settings-toggle" type="button" aria-label="播放器设置" aria-haspopup="dialog" :aria-expanded="settingsOpen" aria-controls="player-appearance-settings" @click="settingsOpen = !settingsOpen"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-linecap="round"/><rect x="6" y="3" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="12" y="8" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/><rect x="6" y="13" width="3" height="4" rx="1" fill="var(--cover-surface)" stroke="currentColor"/></svg><span>设置</span></button>
         </div>
       </header>
+      <PlayerAppearanceSettings
+        v-if="settingsOpen"
+        v-model:focused="focused"
+        v-model:tab="settingsTab"
+        :preference="preference"
+        :effects="effects"
+        :palette-status="paletteStatus"
+        @retry="retryPalette"
+        @change="preference = $event"
+        @close="closeSettings"
+      />
       <div class="room-content">
         <main class="room-stage" :class="{ 'mobile-lyrics': mobileView === 'lyrics' }" @touchstart.passive="slideStart" @touchend.passive="slideEnd" @touchcancel="horizontalStart = undefined">
           <div class="album-column">

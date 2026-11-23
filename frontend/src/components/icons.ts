@@ -58,6 +58,8 @@ export const iconClasses = {
   "spinner": "fa-spinner",
   "gender": "fa-venus-mars",
   "plus": "fa-plus",
+  "minus": "fa-minus",
+  "exchange": "fa-exchange",
   "guitar": "fa-guitar",
   "qq": "fa-qq",
   "wechat": "fa-weixin",

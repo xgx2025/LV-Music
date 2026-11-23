@@ -1,5 +1,8 @@
 // Original 24-unit player glyphs, drawn with a shared optical weight.
 export const controlIcons: Record<string, string> = {
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  exchange: 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4',
   play: 'M9 5.5 19 12 9 18.5Z',
   pause: 'M8 6v12M16 6v12',
   stop: 'M7 7h10v10H7Z',

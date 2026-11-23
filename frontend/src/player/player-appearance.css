@@ -4,7 +4,6 @@
 .room-settings { position: relative; }
 .listening-player:has(.scene) .album-column { position: relative; isolation: isolate; }
 .listening-player:has(.scene) .album-column::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 48% -15% -7%; background: radial-gradient(ellipse at 40% 57%, var(--cover-surface) 12%, color-mix(in srgb,var(--cover-surface) 89%,transparent) 44%, transparent 74%); }
-.room-header:has(.player-appearance-settings) { touch-action: auto; }
 @media(max-height: 500px) {
   .listening-player .album-imprint:has(.groove-strip) { display: flex; margin-top: 2px; }
 }
