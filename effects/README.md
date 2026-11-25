@@ -1,6 +1,6 @@
 # 官方播放氛围包
 
-前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含「玻璃折射」1.0.0、「抱片海獭」1.0.0 和 1.1.0，以及「走带计时窗」1.0.0。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
+前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含玻璃折射、抱片海獭、走带计时窗、半张夜车票和随身听耳机。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
 
 ## 构建和上架
 
@@ -20,6 +20,15 @@ node effects/release.mjs publish effects/tape-counter frontend/public/player-eff
 ```
 
 两件作品在「可添加的效果」中独立选择。海獭 1.1.0 的铜扣落在封套右侧，顶部留出约七分之一给封面题字，计时窗位于左下角。海獭的透明素材由图像生成工具制作，绘制要点是闭眼抱片的轮廓、青绿色耳机、朱红唱片圆标，以及与挂钩对齐的黄铜吊环。开唱时绕吊环轻摆约两秒，专注模式下静止。计时窗默认显示已播时间，也能切换到从 1 开始的歌词句序。有声无词时，句序窗显示空刻度。系统选择减少动态效果时，两件作品都使用同位置的透明静态图，计时窗留空，播放时间仍可从主进度条读取。
+
+「半张夜车票」夹在封套右下，开曲时纸角轻颤。「随身听耳机」挂在左侧，耳塞下方的线弧随播放缓慢摆动。两件均可独立试戴和关闭动效。从各自的 SVG 原稿构建同位置静态图、局部放大预览及独立模块，输出目录需为新目录。
+
+```sh
+node effects/sleeve-art/build.mjs effects/night-ticket night-ticket-package
+node effects/release.mjs publish night-ticket-package frontend/public/player-effects
+node effects/sleeve-art/build.mjs effects/pocket-earbud pocket-earbud-package
+node effects/release.mjs publish pocket-earbud-package frontend/public/player-effects
+```
 
 发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。
 

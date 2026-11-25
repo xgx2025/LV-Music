@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "night-ticket",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "半张夜车票",
+  "description": "封套右下夹着一截夜班车票，开曲时折起的纸角轻颤一下。",
+  "slot": "cover",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "position", "trackKey", "seekRevision", "visible", "focused"],
+  "settings": [
+    { "key": "motion", "label": "开曲时纸角轻颤", "type": "switch", "default": true }
+  ]
+}

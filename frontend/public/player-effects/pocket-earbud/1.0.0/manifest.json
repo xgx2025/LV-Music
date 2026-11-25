@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "pocket-earbud",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "随身听耳机",
+  "description": "一只奶油色耳塞搭在封套左侧，播放时耳机线缓缓轻摆。",
+  "slot": "cover",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "position", "trackKey", "seekRevision", "visible", "focused"],
+  "settings": [
+    { "key": "motion", "label": "播放时线弧轻摆", "type": "switch", "default": true }
+  ]
+}

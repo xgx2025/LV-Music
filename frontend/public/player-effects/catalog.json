@@ -14,6 +14,30 @@
       "slot": "cover"
     },
     {
+      "id": "night-ticket",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "半张夜车票",
+      "description": "封套右下夹着一截夜班车票，开曲时折起的纸角轻颤一下。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/night-ticket/1.0.0/manifest.json",
+      "preview": "/player-effects/night-ticket/1.0.0/preview.svg",
+      "slot": "cover"
+    },
+    {
+      "id": "pocket-earbud",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "随身听耳机",
+      "description": "一只奶油色耳塞搭在封套左侧，播放时耳机线缓缓轻摆。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/pocket-earbud/1.0.0/manifest.json",
+      "preview": "/player-effects/pocket-earbud/1.0.0/preview.svg",
+      "slot": "cover"
+    },
+    {
       "id": "sleeve-otter",
       "version": "1.0.0",
       "kind": "effect",
