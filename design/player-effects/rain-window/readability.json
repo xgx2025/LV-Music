@@ -1,0 +1,447 @@
+{
+  "browser": "Edge 157.0.4341.60",
+  "desktop": [
+    1280,
+    780
+  ],
+  "lyricsViewport": [
+    390,
+    844
+  ],
+  "deviceScaleFactor": 1,
+  "phasesPerCase": 3,
+  "cases": [
+    {
+      "cover": "sleeve",
+      "background": "night",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 9.246,
+      "otherReadableLyrics": 6.488,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "night",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 8.566,
+      "otherReadableLyrics": 5.781,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "night",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.043,
+      "otherReadableLyrics": 5.047,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "sleeve",
+      "background": "night",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 6.245,
+      "otherReadableLyrics": 5.237,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "sleeve",
+      "background": "contour",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 9.246,
+      "otherReadableLyrics": 6.488,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "contour",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 9.246,
+      "otherReadableLyrics": 6.488,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "contour",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.043,
+      "otherReadableLyrics": 5.047,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "sleeve",
+      "background": "contour",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.043,
+      "otherReadableLyrics": 5.047,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "sleeve",
+      "background": "echo",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 9.246,
+      "otherReadableLyrics": 6.488,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "echo",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 9.246,
+      "otherReadableLyrics": 6.307,
+      "playIcon": 8.441
+    },
+    {
+      "cover": "sleeve",
+      "background": "echo",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.043,
+      "otherReadableLyrics": 5.047,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "sleeve",
+      "background": "echo",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.043,
+      "otherReadableLyrics": 4.96,
+      "playIcon": 4.61
+    },
+    {
+      "cover": "white",
+      "background": "night",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "night",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.29,
+      "otherReadableLyrics": 5.516,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "night",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "white",
+      "background": "night",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 6.213,
+      "otherReadableLyrics": 5.522,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "white",
+      "background": "contour",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "contour",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "contour",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "white",
+      "background": "contour",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "white",
+      "background": "echo",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "echo",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 5.961,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "white",
+      "background": "echo",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "white",
+      "background": "echo",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.267,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "night",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "night",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.29,
+      "otherReadableLyrics": 5.516,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "night",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "night",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 6.213,
+      "otherReadableLyrics": 5.522,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "contour",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "contour",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "contour",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "contour",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "echo",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.263,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "echo",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.88,
+      "otherReadableLyrics": 6.205,
+      "playIcon": 7.015
+    },
+    {
+      "cover": "black",
+      "background": "echo",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.313,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "black",
+      "background": "echo",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.007,
+      "otherReadableLyrics": 5.175,
+      "playIcon": 5.099
+    },
+    {
+      "cover": "red",
+      "background": "night",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.091,
+      "otherReadableLyrics": 5.814,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "night",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 6.627,
+      "otherReadableLyrics": 4.928,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "night",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.018,
+      "otherReadableLyrics": 5.996,
+      "playIcon": 5.883
+    },
+    {
+      "cover": "red",
+      "background": "night",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 6.221,
+      "otherReadableLyrics": 6.206,
+      "playIcon": 5.883
+    },
+    {
+      "cover": "red",
+      "background": "contour",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.091,
+      "otherReadableLyrics": 5.814,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "contour",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.091,
+      "otherReadableLyrics": 5.814,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "contour",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.018,
+      "otherReadableLyrics": 5.996,
+      "playIcon": 5.883
+    },
+    {
+      "cover": "red",
+      "background": "contour",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.018,
+      "otherReadableLyrics": 5.996,
+      "playIcon": 5.883
+    },
+    {
+      "cover": "red",
+      "background": "echo",
+      "theme": "dark",
+      "view": "desktop",
+      "currentLyric": 7.091,
+      "otherReadableLyrics": 5.814,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "echo",
+      "theme": "dark",
+      "view": "lyrics",
+      "currentLyric": 7.091,
+      "otherReadableLyrics": 5.722,
+      "playIcon": 5.233
+    },
+    {
+      "cover": "red",
+      "background": "echo",
+      "theme": "light",
+      "view": "desktop",
+      "currentLyric": 7.018,
+      "otherReadableLyrics": 5.996,
+      "playIcon": 5.883
+    },
+    {
+      "cover": "red",
+      "background": "echo",
+      "theme": "light",
+      "view": "lyrics",
+      "currentLyric": 7.018,
+      "otherReadableLyrics": 5.861,
+      "playIcon": 5.883
+    }
+  ]
+}

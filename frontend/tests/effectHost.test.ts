@@ -56,6 +56,23 @@ it('存储受限时仍可修改组合和总开关',async () => {
   expect(host.selected.value).toEqual(['city','reflection']);
   life.stop();
 });
+it('雨夜换画后，跨场景保留已移除的回光和手动添加的旧背景标识', async () => {
+  const scenes = {
+    rain: { added: ['groove'], removed: ['reflection'], params: {} },
+    print: { added: ['city', 'reflection'], removed: ['contour'], params: {} },
+  };
+  stored.set(preferenceKey, JSON.stringify({ version: 1, enabled: true, scene: 'rain', scenes }));
+  const { host, expanded, life } = scope();
+  expanded.value = true;
+  await vi.waitFor(() => expect(host.selected.value).toEqual(['city', 'rainfall', 'groove']));
+  await host.changeScene('print');
+  expect(host.selected.value).toEqual(['groove', 'city', 'reflection']);
+  expect(host.definitions.value.city?.label).toBe('夜窗留灯');
+  expect(host.definitions.value.reflection?.label).toBe('边缘回光');
+  await host.changeScene('rain');
+  expect(host.prefs.value.scenes).toEqual(scenes);
+  life.stop();
+});
 it('互斥替换挂载失败时保留正在使用的背景与偏好',async () => {
   const {host,expanded,life} = scope();
   expanded.value = true; await nextTick();

@@ -11,6 +11,10 @@ const available = computed(() => entries.value.filter(entry => entry.kind === 'e
 const currentScene = computed(() => scenes.value.find(scene => scene.id === prefs.value.scene)?.label ?? host.recipe.value.label);
 const hasBackground = computed(() => selected.value.some(id => definitions.value[id]?.slot === 'background'));
 const effectName = (id: string) => definitions.value[id]?.label ?? entries.value.find(entry => entry.id === id)?.label ?? id;
+const sceneOpen = ref(false);
+const sceneToggle = ref<HTMLButtonElement>();
+const slotNames = { background: '房间背景', ambient: '环境叠层', cover: '封面舞台', 'lyric-edge': '歌词周边' };
+const scenePreview = computed(() => scenes.value.find(scene => scene.id === prefs.value.scene)?.preview);
 const panel = ref<HTMLElement>();
 const hint = ref('');
 const pending = ref('');
@@ -33,7 +37,13 @@ async function chooseScene(id: string) {
   pending.value = id;
   feedback.value = '';
   await host.changeScene(id);
-  if (pending.value === id) pending.value = '';
+  if (pending.value !== id) return;
+  pending.value = '';
+  if (prefs.value.scene === id && !issues.value[id]) {
+    sceneOpen.value = false;
+    await nextTick();
+    sceneToggle.value?.focus({ preventScroll: true });
+  }
 }
 async function changeEffect(id: string, add: boolean, event: MouseEvent) {
   const button = event.currentTarget;
@@ -56,14 +66,18 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
 <template>
   <section ref="panel" class="atmosphere-settings" aria-label="播放氛围">
     <label class="setting-switch master">
-      <span><strong>播放氛围</strong><small>{{ prefs.enabled ? '已开启' : '已关闭' }} · {{ currentScene }}{{ adjusted ? ' · 已调整' : '' }}</small></span>
+      <strong>播放氛围</strong>
+      <span class="switch-status">{{ prefs.enabled ? '已开启' : '已关闭' }}</span>
       <input aria-label="播放氛围" type="checkbox" role="switch" :checked="prefs.enabled" @change="host.toggle()" />
     </label>
-    <p v-if="!prefs.enabled" class="paused-note">当前组合已保留。开启播放氛围后可添加效果。</p>
-    <div class="section-title"><h3>当前场景</h3>
-      <button v-if="adjusted" class="text-action" type="button" @click="host.reset()">恢复场景默认</button>
-    </div>
-    <div class="scene-options" role="group" aria-label="当前场景">
+    <p v-if="!prefs.enabled" class="paused-note">当前组合已保留。重新开启后恢复。</p>
+    <button ref="sceneToggle" type="button" class="scene-summary" aria-controls="scene-options" :aria-expanded="sceneOpen"
+      @click="sceneOpen = !sceneOpen">
+      <span class="scene-art" :data-scene="prefs.scene" aria-hidden="true"><img v-if="scenePreview" :src="scenePreview" alt="" /></span>
+      <span class="scene-summary-copy"><small>当前场景{{ adjusted ? ' · 已调整' : '' }}</small><strong>{{ currentScene }}</strong></span>
+      <span class="scene-command">{{ sceneOpen ? '收起场景' : '切换场景' }}</span>
+    </button>
+    <div v-show="sceneOpen" id="scene-options" class="scene-options" role="group" aria-label="当前场景">
       <button v-for="scene in scenes" :key="scene.id" type="button" class="scene-choice"
         :aria-pressed="prefs.scene === scene.id" :disabled="!scene.available" @click="chooseScene(scene.id)">
         <span class="scene-art" :data-scene="scene.id" aria-hidden="true"><img v-if="scene.preview" :src="scene.preview" alt="" loading="lazy" /></span>
@@ -75,26 +89,36 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
       <p v-if="issues[scene.id]" role="status">{{ scene.label }} · {{ issues[scene.id] }}
         <button class="text-action" type="button" @click="chooseScene(scene.id)">重试</button></p>
     </template>
-    <div class="section-title"><h3>已启用的效果 <span>{{ selected.length }}</span></h3></div>
-    <p v-if="!selected.length">当前场景尚未添加效果。</p>
-    <div v-for="id in selected" :key="id" class="item">
-      <div class="effect-row"><strong>{{ effectName(id) }}</strong>
-        <EffectAction v-model:hint="hint" :effect-id="id" :effect-name="effectName(id)" kind="remove"
-          :pending="pending === id" @activate="changeEffect(id, false, $event)" /></div>
-      <p v-if="issues[id]" role="status">{{ issues[id] }} <button class="text-action" type="button" @click="host.retry(id)">重试</button></p>
-      <label v-for="s in definitions[id]?.settings" :key="s.key" class="parameter">{{ s.label }}
-        <template v-if="s.type === 'range'"><output>{{ host.values(definitions[id]!)[s.key] }}</output>
-          <input type="range" :aria-label="s.label" :min="s.min" :max="s.max" :step="s.step" :value="host.values(definitions[id]!)[s.key]" :disabled="busy"
-            @input="host.setParam(id, s.key, ($event.target as HTMLInputElement).valueAsNumber)" />
-        </template>
-        <input v-else-if="s.type === 'switch'" type="checkbox" :checked="Boolean(host.values(definitions[id]!)[s.key])" :disabled="busy"
-          @change="host.setParam(id, s.key, ($event.target as HTMLInputElement).checked)" />
-        <select v-else :value="host.values(definitions[id]!)[s.key]" :disabled="busy" @change="host.setParam(id, s.key, ($event.target as HTMLSelectElement).value)">
-          <option v-for="v in s.options" :key="v">{{ v }}</option>
-        </select>
-      </label>
+    <div class="section-title"><h3 id="mix-heading">{{ prefs.enabled ? '当前搭配' : '已保存的搭配' }} <span>{{ selected.length }}</span></h3>
+      <button v-if="adjusted" class="text-action" type="button" @click="host.reset()">恢复场景默认</button>
     </div>
-    <div class="section-title"><h3>可添加的效果 <span>{{ available.length }}</span></h3></div>
+    <div class="mix" role="group" aria-labelledby="mix-heading" :class="{ suspended: !prefs.enabled }">
+      <p v-if="!selected.length" class="empty-mix">还没有效果，可从下方添加。</p>
+      <div v-for="id in selected" :key="id" class="item">
+        <div class="effect-row">
+          <span class="state-mark" :class="{ attention: issues[id] }" aria-hidden="true">
+            <AppIcon :name="!prefs.enabled ? 'pause' : issues[id] ? 'info' : 'check'" />
+          </span>
+          <div class="effect-copy"><strong>{{ effectName(id) }}</strong>
+            <small>{{ !prefs.enabled ? '已暂停' : issues[id] ? '需查看' : '已启用' }}<template v-if="definitions[id]"> · {{ slotNames[definitions[id]!.slot] }}</template></small>
+          </div>
+          <EffectAction v-model:hint="hint" :effect-id="id" :effect-name="effectName(id)" kind="remove"
+            :pending="pending === id" @activate="changeEffect(id, false, $event)" /></div>
+        <p v-if="issues[id]" role="status">{{ issues[id] }} <button class="text-action" type="button" @click="host.retry(id)">重试</button></p>
+        <label v-for="s in definitions[id]?.settings" :key="s.key" class="parameter">{{ s.label }}
+          <template v-if="s.type === 'range'"><output>{{ host.values(definitions[id]!)[s.key] }}</output>
+            <input type="range" :aria-label="s.label" :min="s.min" :max="s.max" :step="s.step" :value="host.values(definitions[id]!)[s.key]" :disabled="busy"
+              @input="host.setParam(id, s.key, ($event.target as HTMLInputElement).valueAsNumber)" />
+          </template>
+          <input v-else-if="s.type === 'switch'" type="checkbox" :checked="Boolean(host.values(definitions[id]!)[s.key])" :disabled="busy"
+            @change="host.setParam(id, s.key, ($event.target as HTMLInputElement).checked)" />
+          <select v-else :value="host.values(definitions[id]!)[s.key]" :disabled="busy" @change="host.setParam(id, s.key, ($event.target as HTMLSelectElement).value)">
+            <option v-for="v in s.options" :key="v">{{ v }}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="section-title"><h3>未启用的效果 <span>{{ available.length }}</span></h3></div>
     <p v-if="!available.length">当前目录中的效果均已添加。</p>
     <div v-for="entry in available" :key="entry.id" class="item">
       <div class="effect-row">
@@ -116,11 +140,31 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
 </template>
 
 <style scoped>
-.master { padding-bottom: 14px; border-bottom: 1px solid var(--settings-line); }
+.master { padding-bottom: 8px; }
+.switch-status { margin-left: auto; font-size: 12px; color: var(--cover-near); }
+.atmosphere-settings .scene-summary {
+  display: flex; align-items: center; width: 100%; gap: 12px; padding: 10px 12px;
+  background: var(--settings-fill); border: 1px solid var(--settings-line); border-radius: 10px; text-align: left;
+}
+.scene-summary .scene-art { width: 42px; height: 44px; }
+.scene-summary-copy { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.scene-summary-copy small, .scene-command { font-size: 12px; color: var(--cover-muted); }
+.scene-summary-copy strong { font-size: 15px; color: var(--cover-lyric); }
+.scene-command { margin-left: auto; flex: none; color: var(--room-accent); }
+.mix { border: 1px solid color-mix(in srgb, var(--room-accent) 36%, transparent); border-radius: 10px; padding-inline: 12px; background: color-mix(in srgb, var(--room-accent) 6%, transparent); }
+.mix.suspended { background: var(--settings-fill); border-color: var(--settings-line); }
+.mix .item:last-child { border-bottom: 0; }
+.mix .effect-row { min-height: 52px; }
+.effect-copy small { display: block; color: var(--cover-muted); font-size: 11px; }
+.state-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--cover-on-accent); background: var(--room-accent); }
+.state-mark .app-icon { width: 13px; height: 13px; margin: 0; font-size: 13px; }
+.suspended .state-mark, .state-mark.attention { background: var(--settings-fill); color: var(--cover-near); }
+.mix .empty-mix { padding-block: 10px; }
+
 .section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 10px; }
 h3 { margin: 0; font-size: 14px; font-weight: 600; }
 h3 span { margin-left: 4px; color: var(--cover-muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.scene-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.scene-options { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .atmosphere-settings .scene-choice { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 54px; padding: 6px; border: 1px solid var(--settings-line); border-radius: 10px; color: var(--cover-near); background: var(--settings-fill); text-align: start; font-size: 13px; }
 .atmosphere-settings .scene-choice:hover:not(:disabled), .atmosphere-settings .scene-choice[aria-pressed='true'] { border-color: var(--room-accent); color: var(--room-accent); background: var(--control-hover); }
 .scene-choice > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
@@ -130,7 +174,7 @@ h3 span { margin-left: 4px; color: var(--cover-muted); font-size: 12px; font-wei
 .scene-art img, .effect-preview { width: 100%; height: 100%; object-fit: cover; }
 .scene-art[data-scene='original'] { background: repeating-radial-gradient(circle at 20% 90%, transparent 0 4px,#dfbf9433 5px,transparent 6px), linear-gradient(135deg,#504e50,#182633); }
 .scene-art[data-scene='sunset'] { background: linear-gradient(155deg,transparent 62%,#654057 63% 74%,#493141 75%), radial-gradient(circle at 34% 42%,#ffd48f 0 23%,transparent 25%), linear-gradient(#ad6576,#efa479); }
-.scene-art[data-scene='rain'] { background: repeating-linear-gradient(110deg,transparent 0 5px,#8bb8ca3b 6px,transparent 7px), linear-gradient(160deg,#192f47 32%,#476889 66%,#4f4765 75%,#192b45); }
+.scene-art[data-scene='rain'] { background: #18232a url('../assets/night-window-preview.webp') center / cover no-repeat; }
 .scene-art[data-scene='print'] { background: repeating-radial-gradient(ellipse at 10% 105%,#73c3b2 0 1px,#204842 2px 5px); }
 .item { border-bottom: 1px solid var(--settings-line); }
 .effect-row { min-height: 46px; display: flex; align-items: center; gap: 10px; }

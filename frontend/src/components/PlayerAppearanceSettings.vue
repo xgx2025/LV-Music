@@ -76,6 +76,7 @@ onBeforeUnmount(() => {
       <p v-else-if="paletteStatus === 'loading'" class="palette-note" role="status">正在提取封面配色…</p>
       <label class="setting-switch focus-listening-option">
         <span><strong>专注聆听</strong><small>突出歌词，弱化周围的视觉效果</small></span>
+        <span class="focus-state">{{ focused ? '已开启' : '已关闭' }}</span>
         <input id="focus-listening" v-model="focused" aria-label="专注聆听" type="checkbox" role="switch" />
       </label>
     </div>
@@ -136,6 +137,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 12px; }
 .appearance-option-label { display: flex; justify-content: space-between; align-items: center; padding: 6px 3px 2px; font-size: 12px; }
 .appearance-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--room-accent); }
 .focus-listening-option { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--settings-line); }
+.focus-state { margin-left: auto; flex: none; font-size: 12px; color: var(--cover-near); }
 :deep(.setting-switch) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; cursor: pointer; }
 :deep(.setting-switch strong), :deep(.setting-switch small) { display: block; }
 :deep(.setting-switch small), .palette-note { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--cover-muted); }

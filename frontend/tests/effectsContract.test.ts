@@ -4,9 +4,20 @@ import { FrameClock } from '../src/player/effects/runtime';
 import builtins from '../src/player/effects/builtins.json';
 import glass from '../../effects/glass-refraction/manifest.json';
 describe('v1 作品契约', () => {
-  it('雨夜锁定三个可分别装载的效果', () => {
+  it('雨夜锁定新版背景、回光和斜雨，旧配方可按原标识解析', () => {
     const scene = validateManifest(builtins.find(s => s.id === 'rain'));
-    expect(scene.kind === 'scene' && scene.effects.map(d => choose(builtins,d.id,d)?.id)).toEqual(['city','reflection','rainfall']);
+    expect(scene.kind).toBe('scene');
+    if (scene.kind !== 'scene') return;
+    expect(scene.effects.map(d => {
+      const effect = choose(builtins, d.id, d);
+      expect(effect?.version).toBe(d.version);
+      expect(choose(builtins, d.id, { ...d, version: '1.0.0' })).toBe(effect);
+      return [d.id, effect?.label, effect?.slot];
+    })).toEqual([
+      ['city', '夜窗留灯', 'background'],
+      ['reflection', '边缘回光', 'ambient'],
+      ['rainfall', '斜雨', 'ambient'],
+    ]);
   });
   it('折射参数可生成控件并修正旧偏好', () => {
     const m = validateManifest(glass);

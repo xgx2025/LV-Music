@@ -32,10 +32,11 @@
   {
     "schemaVersion": 1,
     "hostApiMajor": 1,
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "effect",
     "id": "city",
-    "label": "霓虹远景",
+    "label": "夜窗留灯",
+    "description": "隔着窗框望向街边，一间橱窗还亮着。播放时灯晕轻轻起伏。",
     "slot": "background",
     "renderer": {
       "kind": "builtin",
@@ -62,10 +63,11 @@
   {
     "schemaVersion": 1,
     "hostApiMajor": 1,
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "effect",
     "id": "reflection",
-    "label": "路面倒影",
+    "label": "边缘回光",
+    "description": "左下窗沿留着一笔断续的湿光，带一点封面色。",
     "slot": "ambient",
     "renderer": {
       "kind": "builtin",
@@ -139,20 +141,20 @@
   {
     "schemaVersion": 1,
     "hostApiMajor": 1,
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "scene",
     "id": "rain",
     "label": "雨夜靠窗",
     "effects": [
       {
         "id": "city",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "major": 1,
         "params": {}
       },
       {
         "id": "reflection",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "major": 1,
         "params": {}
       },

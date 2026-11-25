@@ -13,9 +13,9 @@ const emit = defineEmits<{ activate: [event: MouseEvent] }>();
 const hint = defineModel<string>('hint', { required: true });
 const hintId = useId();
 const actions = {
-  add: { icon: 'plus', label: '添加', tip: '添加到当前场景' },
-  remove: { icon: 'minus', label: '移除', tip: '从当前场景移除' },
-  replace: { icon: 'exchange', label: '替换当前背景', tip: '替换当前背景' },
+  add: { label: '添加', tip: '添加到当前场景' },
+  remove: { label: '移除', tip: '从当前场景移除' },
+  replace: { label: '替换当前背景', tip: '替换当前背景' },
 } as const;
 const action = computed(() => actions[props.kind]);
 let pointerVisited = false;
@@ -49,8 +49,8 @@ onBeforeUnmount(hideHint);
       :aria-busy="pending || undefined" :disabled="disabled"
       @focus="($event.target as HTMLElement).matches(':focus-visible') && showHint()" @blur="hideHint" @click="activate">
       <span class="action-face">
-        <AppIcon :name="pending ? 'spinner' : action.icon" />
-        <span v-if="kind === 'replace' && !pending" class="touch-label">替换背景</span>
+        <AppIcon v-if="pending" name="spinner" />
+        <span class="action-label">{{ pending ? '处理中' : kind === 'replace' ? '替换背景' : action.label }}</span>
       </span>
     </button>
     <span v-if="hint === hintId" :id="hintId" role="tooltip" class="action-hint">{{ action.tip }}</span>
@@ -72,15 +72,11 @@ onBeforeUnmount(hideHint);
 .action-face .app-icon { margin: 0; width: 16px; height: 16px; font-size: 16px; }
 .action-target:is(:hover, :focus-visible):not(:disabled) .action-face { border-color: currentColor; background: var(--control-hover); }
 .action-target:focus-visible { outline-offset: -2px; }
-.touch-label { display: none; }
+.action-label { padding-inline: 10px; font-size: 12px; white-space: nowrap; }
+.remove .action-face { border-color: transparent; background: transparent; }
 .action-hint {
   position: absolute; z-index: 1; right: 100%; top: 50%; transform: translateY(-50%);
   width: max-content; padding: 4px 9px; border: 1px solid var(--settings-line); border-radius: 6px;
   color: var(--cover-near); background: var(--cover-surface); box-shadow: 0 3px 10px #0002; font-size: 12px;
-}
-@media (hover: none), (pointer: coarse), (max-width: 760px) {
-  .replace .touch-label { display: inline; padding-inline: 9px; font-size: 12px; }
-  .replace .action-face:has(.touch-label) .app-icon { display: none; }
-  .action-target.replace { border-radius: 10px; }
 }
 </style>

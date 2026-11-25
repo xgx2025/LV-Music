@@ -2,10 +2,35 @@ import { h, render } from 'vue';
 import ListeningScene from '../../components/ListeningScene.vue';
 import GrooveStrip from '../../components/GrooveStrip.vue';
 import RoomAtmosphere from '../../components/RoomAtmosphere.vue';
+import nightWindow from '../../assets/night-window.webp';
+import edgeGlint from '../../assets/edge-glint.png';
 import { assetUrl, resource } from './library';
 import { check, type Effect, type Mount, type Params, type Renderer, type RendererState, type Signals } from './contract';
 
 const modules = new Map<string, Mount>();
+const sceneArtwork: Readonly<Partial<Record<string, string>>> = { city: nightWindow, reflection: edgeGlint };
+
+function layerImage(url: string, signal: AbortSignal) {
+  return resource(url, signal, async response => {
+    const blob = await response.blob();
+    signal.throwIfAborted();
+    const image = new Image();
+    image.alt = '';
+    const source = URL.createObjectURL(blob);
+    const release = () => URL.revokeObjectURL(source);
+    signal.addEventListener('abort', release, { once: true });
+    try {
+      image.src = source;
+      await image.decode();
+      signal.throwIfAborted();
+      return image;
+    } catch (error) {
+      signal.removeEventListener('abort', release);
+      release();
+      throw error;
+    }
+  });
+}
 
 function builtin(id: string, surface: HTMLElement): Renderer {
   let previous: Signals | undefined, pulse = 0;
@@ -60,7 +85,7 @@ export async function prepareLayer(effect: Effect, parent: HTMLElement, signals:
   surface.dataset.effect = effect.id;
   surface.style.visibility = 'hidden';
   parent.append(surface);
-  let renderer: Renderer | undefined, still: HTMLImageElement | undefined, imageUrl: string | undefined;
+  let renderer: Renderer | undefined, still: HTMLImageElement | undefined;
   let current = signals, values = params, ready = false;
   let failure: string | undefined;
   let width = parent.clientWidth, height = parent.clientHeight;
@@ -99,18 +124,12 @@ export async function prepareLayer(effect: Effect, parent: HTMLElement, signals:
     controller.abort(); size.disconnect(); clock.toggle(frame,false);
     try { renderer?.destroy(); } catch { /* Continue disposing the rest of the composition. */ } finally {
       renderer = undefined; surface.remove();
-      if (imageUrl) URL.revokeObjectURL(imageUrl);
     }
   };
   transaction.addEventListener('abort',dispose,{once:true});
   try {
     transaction.throwIfAborted();
-    if (effect.fallback) {
-      still = new Image(); still.alt = '';
-      const blob = await resource(assetUrl(effect,effect.fallback.src),signal,r => r.blob());
-      signal.throwIfAborted();
-      imageUrl = URL.createObjectURL(blob); still.src = imageUrl; await still.decode();
-    }
+    if (effect.fallback) still = await layerImage(assetUrl(effect,effect.fallback.src),signal);
     signal.throwIfAborted();
     if (signals.reduced && still) surface.append(still);
     else {
@@ -121,8 +140,15 @@ export async function prepareLayer(effect: Effect, parent: HTMLElement, signals:
             capability === 'webgl2' && typeof WebGL2RenderingContext !== 'undefined';
           check(available, '设备缺少能力 ' + capability);
         }
-        if (effect.renderer.kind === 'builtin') renderer = builtin(effect.renderer.id,surface);
-        else {
+        if (effect.renderer.kind === 'builtin') {
+          const artwork = sceneArtwork[effect.renderer.id];
+          if (artwork) {
+            const image = await layerImage(artwork, signal);
+            signal.throwIfAborted();
+            surface.style.setProperty('--scene-artwork', `url("${image.src}")`);
+          }
+          renderer = builtin(effect.renderer.id,surface);
+        } else {
           const urlKey = assetUrl(effect,effect.renderer.entry);
           const mount = modules.get(urlKey) ?? await resource(urlKey,signal,async response => {
             check(/javascript/.test(response.headers.get('Content-Type') || ''),'模块类型错误');
