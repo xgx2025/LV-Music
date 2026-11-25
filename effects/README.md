@@ -1,6 +1,6 @@
 # 官方播放氛围包
 
-前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含玻璃折射、抱片海獭、走带计时窗、半张夜车票和随身听耳机。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
+前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含玻璃折射、抱片海獭、走带计时窗、半张夜车票、随身听耳机、旋落的翅果和末班车的窗影。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
 
 ## 构建和上架
 
@@ -28,6 +28,15 @@ node effects/sleeve-art/build.mjs effects/night-ticket night-ticket-package
 node effects/release.mjs publish night-ticket-package frontend/public/player-effects
 node effects/sleeve-art/build.mjs effects/pocket-earbud pocket-earbud-package
 node effects/release.mjs publish pocket-earbud-package frontend/public/player-effects
+```
+
+环境叠层也能独立添加。「旋落的翅果」适合落日侧影，小屏只保留左侧近景的一枚。「末班车的窗影」适合雨夜靠窗，暖色车窗在左侧短暂经过，每 44 秒一趟。两款使用同一 SVG 构建工具，预览复用原画里的翅果与车窗。
+
+```sh
+node effects/sleeve-art/build.mjs effects/maple-samara maple-samara-package
+node effects/release.mjs publish maple-samara-package frontend/public/player-effects
+node effects/sleeve-art/build.mjs effects/last-train last-train-package
+node effects/release.mjs publish last-train-package frontend/public/player-effects
 ```
 
 发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。

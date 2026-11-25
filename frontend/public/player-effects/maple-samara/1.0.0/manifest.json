@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "maple-samara",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "旋落的翅果",
+  "description": "琥珀色枫树翅果在封面外侧侧滑、翻身，远处一枚轻轻落下。",
+  "slot": "ambient",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "position", "trackKey", "seekRevision", "visible", "focused"],
+  "settings": [
+    { "key": "motion", "label": "翅果随播放旋落", "type": "switch", "default": true }
+  ]
+}

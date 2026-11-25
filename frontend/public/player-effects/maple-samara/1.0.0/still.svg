@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <style>
+    @media (max-width: 760px) {
+      .far-seed { display: none }
+      .wind-lane { transform: scale(.44, .62); transform-origin: 0 43% }
+    }
+  </style>
+  <defs>
+    <linearGradient id="wing" x1=".15" y1="1" x2=".82" y2="0">
+      <stop stop-color="#9d5939"/><stop offset=".27" stop-color="#bc7950"/>
+      <stop offset=".68" stop-color="#e9ad69"/><stop offset="1" stop-color="#ffe0a0"/>
+    </linearGradient>
+    <radialGradient id="nut" cx=".32" cy=".21" r=".84">
+      <stop stop-color="#e3bd7c"/><stop offset=".45" stop-color="#a16c42"/><stop offset="1" stop-color="#563a2a"/>
+    </radialGradient>
+    <!-- All rotation originates at the nut. The pale outer rib survives an edge-on turn. -->
+    <g id="samara">
+      <path d="M-2 1C-3-9 1-18 9-28 20-41 34-49 43-48 45-35 35-21 25-14 17-8 8-7 3 1Z" fill="url(#wing)" stroke="#7b5036" stroke-width="1"/>
+      <path d="M0-1Q10-30 42-47" fill="none" stroke="#ffe4aa" stroke-width="1.6"/>
+      <g fill="none" stroke="#835837" opacity=".68" stroke-width=".65">
+        <path d="M3-6Q10-13 20-14T39-35M4-10Q15-16 24-20T41-42M7-15Q20-24 28-27T42-45M11-23Q23-30 35-38"/>
+      </g>
+      <path d="M-4 3C-8 0-6-6-2-8 3-10 7-6 6-2 5 2 0 6-4 3Z" fill="url(#nut)" stroke="#624630"/>
+      <path d="M-3 1Q-2-4 3-6" fill="none" stroke="#efd395" opacity=".75"/>
+    </g>
+    <g id="turning-wing">
+      <g transform="rotate(8)">
+        <g>
+          <use href="#samara"/>
+        </g>
+      </g>
+    </g>
+    <g id="distant-wing" transform="scale(.52)">
+      <g transform="rotate(-17)">
+        <use href="#samara"/>
+      </g>
+    </g>
+  </defs>
+  <g class="wind-lane">
+    <use href="#turning-wing" x="6%" y="37%">
+    </use>
+  </g>
+  <use class="far-seed" href="#distant-wing" x="13%" y="13%" opacity=".62">
+  </use>
+</svg>

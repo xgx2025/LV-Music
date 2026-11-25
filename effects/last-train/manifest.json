@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "last-train",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "末班车的窗影",
+  "description": "几扇暖灰色车窗掠过左侧窗沿，车尾过去后，街面重新安静。",
+  "slot": "ambient",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "position", "trackKey", "seekRevision", "visible", "focused"],
+  "settings": [
+    { "key": "motion", "label": "车窗随播放经过", "type": "switch", "default": true }
+  ]
+}

@@ -14,6 +14,30 @@
       "slot": "cover"
     },
     {
+      "id": "last-train",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "末班车的窗影",
+      "description": "几扇暖灰色车窗掠过左侧窗沿，车尾过去后，街面重新安静。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/last-train/1.0.0/manifest.json",
+      "preview": "/player-effects/last-train/1.0.0/preview.svg",
+      "slot": "ambient"
+    },
+    {
+      "id": "maple-samara",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "旋落的翅果",
+      "description": "琥珀色枫树翅果在封面外侧侧滑、翻身，远处一枚轻轻落下。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/maple-samara/1.0.0/manifest.json",
+      "preview": "/player-effects/maple-samara/1.0.0/preview.svg",
+      "slot": "ambient"
+    },
+    {
       "id": "night-ticket",
       "version": "1.0.0",
       "kind": "effect",
