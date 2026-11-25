@@ -12,6 +12,42 @@
       "manifest": "/player-effects/glass-refraction/1.0.0/manifest.json",
       "preview": "/player-effects/glass-refraction/1.0.0/preview.svg",
       "slot": "cover"
+    },
+    {
+      "id": "sleeve-otter",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "抱片海獭",
+      "description": "一只抱着黑胶的珐琅海獭挂在封套右上角，开唱时轻摆片刻。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/sleeve-otter/1.0.0/manifest.json",
+      "preview": "/player-effects/sleeve-otter/1.0.0/preview.webp",
+      "slot": "cover"
+    },
+    {
+      "id": "sleeve-otter",
+      "version": "1.1.0",
+      "kind": "effect",
+      "label": "抱片海獭",
+      "description": "抱着黑胶的珐琅海獭挂在封套右侧的小铜扣上，开唱时轻摆片刻。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/sleeve-otter/1.1.0/manifest.json",
+      "preview": "/player-effects/sleeve-otter/1.1.0/preview.webp",
+      "slot": "cover"
+    },
+    {
+      "id": "tape-counter",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "走带计时窗",
+      "description": "封套左下角嵌着一扇磁带小窗，能看已播时间，也能看当前歌词句序。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/tape-counter/1.0.0/manifest.json",
+      "preview": "/player-effects/tape-counter/1.0.0/preview.webp",
+      "slot": "cover"
     }
   ]
 }

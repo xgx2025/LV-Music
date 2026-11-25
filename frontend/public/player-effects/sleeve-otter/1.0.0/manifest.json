@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "sleeve-otter",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "抱片海獭",
+  "description": "一只抱着黑胶的珐琅海獭挂在封套右上角，开唱时轻摆片刻。",
+  "slot": "cover",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.webp",
+  "fallback": { "kind": "image", "src": "./still.webp" },
+  "signals": ["trackKey", "position", "seekRevision", "playing", "visible", "focused"],
+  "settings": [
+    { "key": "swing", "label": "开唱时轻摆", "type": "switch", "default": true }
+  ]
+}

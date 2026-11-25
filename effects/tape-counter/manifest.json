@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "tape-counter",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "走带计时窗",
+  "description": "封套左下角嵌着一扇磁带小窗，能看已播时间，也能看当前歌词句序。",
+  "slot": "cover",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.webp",
+  "fallback": { "kind": "image", "src": "./still.webp" },
+  "signals": ["trackKey", "position", "line", "visible", "focused"],
+  "settings": [
+    { "key": "readout", "label": "窗口读数", "type": "enum", "options": ["已播时间", "歌词句序"], "default": "已播时间" }
+  ]
+}
