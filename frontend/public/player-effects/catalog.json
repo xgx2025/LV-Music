@@ -62,6 +62,29 @@
       "slot": "cover"
     },
     {
+      "id": "rain-webgl",
+      "version": "1.0.0",
+      "kind": "scene",
+      "label": "雨夜靠窗 · WebGL",
+      "description": "隔着有流水的玻璃看夜街，湿路映出橱窗微光。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/rain-webgl/1.0.0/manifest.json",
+      "preview": "/player-effects/rain-webgl/1.0.0/preview.webp"
+    },
+    {
+      "id": "rain-window-gl",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "雨玻璃夜景",
+      "description": "街灯透过雨玻璃，水痕滑落时折射橱窗，远处的雾掠过湿街。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/rain-window-gl/1.0.0/manifest.json",
+      "preview": "/player-effects/rain-window-gl/1.0.0/preview.webp",
+      "slot": "background"
+    },
+    {
       "id": "sleeve-otter",
       "version": "1.0.0",
       "kind": "effect",

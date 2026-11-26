@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "version": "1.0.0",
+  "kind": "effect",
+  "id": "rain-window-gl",
+  "label": "雨玻璃夜景",
+  "description": "街灯透过雨玻璃，水痕滑落时折射橱窗，远处的雾掠过湿街。",
+  "slot": "background",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": ["webgl2"],
+  "fallback": { "kind": "image", "src": "./still.webp" },
+  "preview": "./preview.webp",
+  "signals": ["theme", "focused", "lyricsView", "trackKey", "position", "seekRevision"],
+  "settings": [
+    { "key": "refraction", "label": "水痕强度", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 }
+  ]
+}

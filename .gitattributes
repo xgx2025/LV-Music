@@ -1,5 +1,7 @@
 # Keep text inputs and published packages reproducible across checkouts.
 effects/glass-refraction/* text=auto eol=lf
+effects/rain-window-gl/* text=auto eol=lf
+effects/rain-webgl/* text=auto eol=lf
 frontend/public/player-effects/** text=auto eol=lf
 # Node's type stripper preserves source positions with whitespace in the emitted module.
 frontend/public/player-effects/glass-refraction/1.0.0/renderer.mjs whitespace=-blank-at-eol

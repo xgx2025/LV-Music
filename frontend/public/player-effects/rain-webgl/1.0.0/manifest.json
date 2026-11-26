@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "version": "1.0.0",
+  "kind": "scene",
+  "id": "rain-webgl",
+  "label": "雨夜靠窗 · WebGL",
+  "description": "隔着有流水的玻璃看夜街，湿路映出橱窗微光。",
+  "preview": "./preview.webp",
+  "effects": [
+    { "id": "rain-window-gl", "version": "1.0.0", "major": 1, "params": {} },
+    { "id": "reflection", "version": "1.1.0", "major": 1, "params": {} },
+    { "id": "rainfall", "version": "1.0.0", "major": 1, "params": {} }
+  ]
+}

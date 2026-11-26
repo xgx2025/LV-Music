@@ -1,6 +1,6 @@
 # 官方播放氛围包
 
-前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。仓库中的[静态目录](../frontend/public/player-effects/catalog.json)包含玻璃折射、抱片海獭、走带计时窗、半张夜车票、随身听耳机、旋落的翅果和末班车的窗影。Vite 开发服务直接提供这些文件，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
+前端通过同源静态文件 `/player-effects/catalog.json` 发现已上架的场景和效果。Vite 开发服务直接提供[静态目录](../frontend/public/player-effects/catalog.json)，生产构建会复制到 `dist/player-effects/`。包格式见[宿主契约](../design/player-effects/SPEC.md)。
 
 ## 构建和上架
 
@@ -39,6 +39,14 @@ node effects/sleeve-art/build.mjs effects/last-train last-train-package
 node effects/release.mjs publish last-train-package frontend/public/player-effects
 ```
 
+「雨夜靠窗 · WebGL」引用「雨玻璃夜景」及原雨夜的斜雨与边缘回光。在「切换场景」中选择完整组合，也可以在其他场景只替换背景。两个输出目录都须为新目录，先上架背景，再上架引用它的场景。
+
+```sh
+node effects/rain-window-gl/build.mjs rain-window-package rain-webgl-scene
+node effects/release.mjs publish rain-window-package frontend/public/player-effects
+node effects/release.mjs publish rain-webgl-scene frontend/public/player-effects
+```
+
 发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。
 
 ## 回滚和下架
@@ -63,3 +71,9 @@ python -X utf8 effects/tests/independent_release.py
 ```
 
 验收脚本以空静态目录模拟尚未上架插件的站点。生产页面开始续播后才独立构建和发布，输出真实请求、主站 SHA-256、播放位置、截图和帧间隔采样。本站音频经过 FFmpeg 与浏览器 HLS 管线，QQ 链路使用本地测试夹具。
+
+WebGL 雨夜可在前端生产构建后单独复核。脚本使用 Edge 与 SwiftShader，账号、QQ 元数据和音频使用本地夹具。
+
+```sh
+python -X utf8 effects/tests/rain_window_browser.py
+```
