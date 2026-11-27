@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 90">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="1" x2=".7" y2="0">
+      <stop stop-color="#e790ad"/><stop offset=".45" stop-color="#facad4"/><stop offset="1" stop-color="#fff8ed"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M-14 7Q-9-3 1-7Q6-10 8-7L8-5Q13-8 14-5C13 2 2 9-14 7Z" fill="url(#silk)"/>
+      <path d="M-11 6Q-1 1 7-5Q1 3-11 6" fill="#fff2e8"/>
+    </g>
+    <g id="leaf">
+      <path d="M-15 6Q-8-7 1-6Q9-6 15-9Q10 4 1 6Q-6 8-15 6Z" fill="#cfca68"/>
+      <path d="M-14 6Q1-2 14-8Q5 3-14 6" fill="#f9e3a1"/>
+    </g>
+  </defs>
+  <rect width="160" height="90" fill="#87bde9"/>
+  <use xlink:href="#petal" transform="translate(41 28) rotate(18) scale(.5)"/>
+  <use xlink:href="#petal" transform="translate(83 45) rotate(-19) scale(1.36)"/>
+  <use xlink:href="#leaf" transform="translate(111 63) rotate(25) scale(.68)"/>
+</svg>

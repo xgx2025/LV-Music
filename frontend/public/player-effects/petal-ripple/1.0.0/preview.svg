@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 90">
+  <defs>
+    <linearGradient id="silk" x1=".2" y1="1" x2=".8" y2="0">
+      <stop stop-color="#cf8c91"/><stop offset=".42" stop-color="#f4c7be"/>
+      <stop offset=".81" stop-color="#fff1de"/><stop offset="1" stop-color="#fff8ed"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M-10 5C-7-1-2-8 4-8Q8-9 8-5Q12-7 12-3C12 3 1 8-10 5Z" fill="url(#silk)" stroke="#be8582" stroke-width=".55"/>
+      <path d="M-9 5Q1 2 8-4M-3 3Q1 0 2-4" fill="none" stroke="#b96f78" stroke-width=".55" opacity=".58"/>
+    </g>
+    <g id="fall">
+      <g>
+        <g>
+          <use xlink:href="#petal"/>
+        </g>
+      </g>
+    </g>
+    <ellipse id="ring" cx="0" cy="0" rx="1" ry="1" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+  </defs>
+  <rect width="160" height="90" fill="#a9c1b3"/>
+  <g transform="translate(81 54)" fill="none" stroke="#f8efcc">
+    <ellipse rx="50" ry="7"/><ellipse rx="33" ry="4"/>
+  </g>
+  <use xlink:href="#petal" transform="translate(80 49) rotate(-24) scale(1.7)"/>
+</svg>

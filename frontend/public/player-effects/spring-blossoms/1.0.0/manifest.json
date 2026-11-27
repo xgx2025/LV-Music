@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-blossoms",
+  "version": "1.0.0",
+  "kind": "scene",
+  "label": "春樱渡水",
+  "description": "晨光穿过樱枝，一片花瓣与它的倒影在浅青湖面相遇。",
+  "preview": "./preview.webp",
+  "effects": [
+    { "id": "spring-lake", "version": "1.0.0", "major": 1, "params": {} },
+    { "id": "petal-ripple", "version": "1.0.0", "major": 1, "params": {} }
+  ]
+}

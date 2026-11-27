@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 90"><defs>
+    <linearGradient id="silk" x1="0" y1="1" x2=".7" y2="0"><stop stop-color="#cb7992"/><stop offset=".46" stop-color="#f5baca"/><stop offset="1" stop-color="#fff8ed"/></linearGradient>
+    <g id="petal">
+      <path d="M-14 7Q-9-3 1-7Q6-10 8-7L8-5Q13-8 14-5C13 2 2 9-14 7Z" fill="url(#silk)"/>
+      <path d="M-11 6Q-1 1 7-5Q1 3-11 6" fill="#fff2e8"/>
+      <path d="M-6 3Q-1 0 2-4M-3 2Q2 2 6 0" fill="none" stroke="#bd768a" stroke-width=".6" opacity=".54"/>
+    </g>
+    <!-- The lower silhouette approaches y=0 from the opposite side of the surface. -->
+    <g id="descent" transform="translate(9 0)">
+      <g>
+        <g transform="scale(.94 .33)">
+          <use xlink:href="#petal"/>
+        </g>
+      </g>
+    </g>
+    <!-- Dark underside and broken light on the facing rim give each crest depth. -->
+    <g id="crest" fill="none">
+      <path d="M-1 0A1 1 0 0 0 1 0" vector-effect="non-scaling-stroke" stroke="#327e88" stroke-opacity=".75" stroke-width="1.45"/>
+      <path d="M-.96 -.28A1 1 0 0 1 .60 -.80M.77 -.64A1 1 0 0 1 .99 .14M.83 .55A1 1 0 0 1 -.82 .57" vector-effect="non-scaling-stroke" stroke="#fff1c9" stroke-width="1.6"/>
+    </g>
+    <g id="impact">
+      <g transform="translate(-10 1)">
+      <!-- A short-lived bead and the capillary dip pick out the leading tip on contact. -->
+      <g opacity="0">
+        <path d="M-9 0Q-3 3.4 4 .8Q8-1.8 11-1" fill="none" stroke="#ffedcb" stroke-width="1.3"/>
+        <g>
+          <ellipse cx="1" cy="-.5" rx="1.35" ry="1.65" fill="#c1e6df"/><circle cx=".7" cy="-1" r=".65" fill="#fff4d8"/>
+        </g>
+      </g>
+      <g opacity=".55">
+        <g transform="scale(49 8)"><use xlink:href="#crest"/></g>
+      </g>
+      <g opacity=".47">
+        <g transform="scale(32 5)"><use xlink:href="#crest"/></g>
+      </g>
+      <g opacity=".3">
+        <g transform="scale(17 2.8)"><use xlink:href="#crest"/></g>
+      </g>
+      </g>
+      <g>
+        <g transform="translate(0 2) scale(1 -.40)">
+          <g>
+            <use xlink:href="#descent" opacity=".42"/>
+          </g>
+        </g>
+        <use xlink:href="#descent"/>
+      </g>
+    </g>
+  </defs><rect width="160" height="90" fill="#94c8c6"/><g transform="translate(75 50)"><use xlink:href="#crest" transform="scale(55 9)"/><use xlink:href="#crest" transform="scale(34 5)"/><use xlink:href="#petal" transform="rotate(-6) scale(1.2 .55)"/></g></svg>

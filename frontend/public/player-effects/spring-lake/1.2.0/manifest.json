@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-lake",
+  "version": "1.2.0",
+  "kind": "effect",
+  "slot": "background",
+  "label": "樱汀照水",
+  "description": "远山收进淡青的雾里，岸边花枝低垂，倒影随湖水舒展。",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "preview": "./preview.webp",
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "motion", "label": "花枝与水影随风", "type": "switch", "default": true }
+  ]
+}

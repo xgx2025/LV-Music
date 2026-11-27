@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-blossoms",
+  "version": "1.1.0",
+  "kind": "scene",
+  "label": "春樱渡水",
+  "description": "蓝天下仰望春樱。花梢一颤，细小的花雨和一片嫩叶先后乘风。",
+  "preview": "./preview.webp",
+  "effects": [
+    { "id": "spring-lake", "version": "1.1.0", "major": 1, "params": {} },
+    { "id": "petal-ripple", "version": "1.1.0", "major": 1, "params": {} }
+  ]
+}

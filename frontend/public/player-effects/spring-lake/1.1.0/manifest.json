@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-lake",
+  "version": "1.1.0",
+  "kind": "effect",
+  "slot": "background",
+  "label": "晴樱天光",
+  "description": "仰望蓝天下的粉白花团，枝梢在风里轻颤，云从远处移过。",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "preview": "./preview.webp",
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "motion", "label": "枝梢与云随风", "type": "switch", "default": true }
+  ]
+}

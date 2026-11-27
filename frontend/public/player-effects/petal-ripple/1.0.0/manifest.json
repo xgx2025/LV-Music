@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "petal-ripple",
+  "version": "1.0.0",
+  "kind": "effect",
+  "label": "落瓣生纹",
+  "description": "一瓣樱花翻过浅色的背面，贴上倒影，推出两圈细细的水纹。",
+  "slot": "ambient",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "motion", "label": "花瓣随播放飘落", "type": "switch", "default": true }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-blossoms",
+  "version": "1.2.0",
+  "kind": "scene",
+  "label": "春樱渡水",
+  "description": "粉白春樱俯向青碧湖水。一瓣入水，近处花影和远岸春光随波浮动。",
+  "preview": "./preview.webp",
+  "effects": [
+    { "id": "spring-lake", "version": "1.2.0", "major": 1, "params": {} },
+    { "id": "petal-ripple", "version": "1.2.0", "major": 1, "params": {} }
+  ]
+}

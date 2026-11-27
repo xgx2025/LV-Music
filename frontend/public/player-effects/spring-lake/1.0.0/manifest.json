@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-lake",
+  "version": "1.0.0",
+  "kind": "effect",
+  "slot": "background",
+  "label": "樱岸晨光",
+  "description": "淡金晨光下，临水的春樱与倒影相接，远山退入青雾。",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "preview": "./preview.webp",
+  "settings": []
+}

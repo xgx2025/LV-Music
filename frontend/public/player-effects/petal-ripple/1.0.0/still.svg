@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <linearGradient id="silk" x1=".2" y1="1" x2=".8" y2="0">
+      <stop stop-color="#cf8c91"/><stop offset=".42" stop-color="#f4c7be"/>
+      <stop offset=".81" stop-color="#fff1de"/><stop offset="1" stop-color="#fff8ed"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M-10 5C-7-1-2-8 4-8Q8-9 8-5Q12-7 12-3C12 3 1 8-10 5Z" fill="url(#silk)" stroke="#be8582" stroke-width=".55"/>
+      <path d="M-9 5Q1 2 8-4M-3 3Q1 0 2-4" fill="none" stroke="#b96f78" stroke-width=".55" opacity=".58"/>
+    </g>
+    <g id="fall">
+      <g>
+        <g>
+          <use xlink:href="#petal"/>
+        </g>
+      </g>
+    </g>
+    <ellipse id="ring" cx="0" cy="0" rx="1" ry="1" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+  </defs>
+  <symbol id="pool" viewBox="0 0 220 194" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(64 155) rotate(-5)">
+      <path d="M-9 1Q-2 3 9 0" fill="none" stroke="#677e78" stroke-width=".7"/>
+      <use xlink:href="#petal" transform="scale(.61 .23)"/>
+    </g>
+    <g opacity="0">
+      <!-- Mirroring about the waterline at y=145 makes both silhouettes meet at landing. -->
+      <g opacity=".34" transform="translate(0 217.5) scale(1 -.5)"><use xlink:href="#fall"/></g>
+      <use xlink:href="#fall"/>
+    </g>
+    <g transform="translate(105 146)" color="#fff1d2">
+      <g opacity="0">
+        <g><use xlink:href="#ring"/></g>
+      </g>
+      <g opacity="0">
+        <g><use xlink:href="#ring"/></g>
+      </g>
+    </g>
+  </symbol>
+  <style>
+    .near { display:none }
+    @media (max-aspect-ratio:4/5) { .wide { display:none } .near { display:inline } }
+  </style>
+  <use class="wide" xlink:href="#pool" x="0%" y="18%" width="21%" height="62%"/>
+  <use class="near" xlink:href="#pool" x="0%" y="19%" width="38%" height="59%"/>
+</svg>

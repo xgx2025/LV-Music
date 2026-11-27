@@ -47,6 +47,16 @@ node effects/release.mjs publish rain-window-package frontend/public/player-effe
 node effects/release.mjs publish rain-webgl-scene frontend/public/player-effects
 ```
 
+「春樱渡水」1.3.0 使用「樱汀照水」1.3.0。树冠分为后方花团、受光的木质主枝和前方垂花，花穗绕花梗转动，投影裁在枝面内。湖面的倒影引用同一组树冠。「一瓣入水」1.2.1 控制落瓣、贴水阴影及涟漪。两层按媒体时间定位，分别提供动效开关与静态画面。两个构建目录均需为新目录。生产构建后运行 `python -X utf8 effects/tests/spring_blossoms_browser.py --preview canopy` 可导出树冠特写，使用 `--preview landing` 可导出触水特写。
+
+```sh
+node effects/spring-lake/build.mjs spring-lake-package
+node effects/sleeve-art/build.mjs effects/petal-ripple petal-ripple-package
+node effects/release.mjs publish spring-lake-package frontend/public/player-effects
+node effects/release.mjs publish petal-ripple-package frontend/public/player-effects
+node effects/release.mjs publish effects/spring-blossoms frontend/public/player-effects
+```
+
 发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。
 
 ## 回滚和下架
