@@ -64,10 +64,13 @@ def luma(rgb):
 def measure_lyrics(page):
     rects = page.locator('.lyrics-scroll').evaluate('''scroll => {
       const viewport = scroll.getBoundingClientRect();
+      const pixel = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
       return Array.from(scroll.querySelectorAll('button')).flatMap(button => {
         const range = document.createRange();
         range.selectNodeContents(button.querySelector('.lyric-text'));
-        const rgb = getComputedStyle(button).color.match(/[\\d.]+/g).slice(0, 3).map(Number);
+        pixel.fillStyle = getComputedStyle(button).color;
+        pixel.fillRect(0, 0, 1, 1);
+        const rgb = Array.from(pixel.getImageData(0, 0, 1, 1).data.slice(0, 3));
         return Array.from(range.getClientRects()).flatMap(({left, right, top, bottom}) =>
           top > viewport.top + viewport.height * 0.13 && bottom < viewport.top + viewport.height * 0.79
             ? [{left, right, top, bottom, rgb}] : []);

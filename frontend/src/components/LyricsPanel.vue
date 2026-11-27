@@ -145,7 +145,7 @@ function seek(time: number) { player.seek(time); resumeFollowing(); }
 .immersive-lyrics .lyrics-scroll button.instrumental-line span { font-size: 16px; letter-spacing: .35em; }
 .immersive-lyrics .lyrics-scroll button span { flex: 1; }
 .immersive-lyrics .lyrics-scroll button:disabled { opacity: 1; cursor: default; }
-.immersive-lyrics .lyrics-scroll button[aria-current='true'] { color: #f2e4d2; font-weight: 500; text-shadow: 0 0 22px #e8b18b30; transform: translateX(3px); }
+.immersive-lyrics .lyrics-scroll button[aria-current='true'] { color: #f2e4d2; font-weight: 600; text-shadow: 0 0 22px #e8b18b30; transform: translateX(3px); }
 .immersive-lyrics .lyrics-scroll button[aria-current='true']::before { content: ''; position: absolute; left: 1px; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #d5b99e; box-shadow: 0 0 12px #d5b99e70; }
 .immersive-lyrics .lyrics-scroll button:hover:not(:disabled) { color: #e5cab0; background: transparent; transform: translateX(3px); }
 .immersive-lyrics .lyrics-scroll button:focus-visible { outline-offset: -3px; border-radius: 6px; }

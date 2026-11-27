@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "spring-lake",
+  "version": "1.6.0",
+  "kind": "effect",
+  "slot": "background",
+  "label": "樱汀照水",
+  "description": "风掠过青碧湖面，远岸的夕照随波峰聚散。",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": ["webgl2"],
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "preview": "./preview.webp",
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "motion", "label": "花枝与水影随风", "type": "switch", "default": true }
+  ]
+}

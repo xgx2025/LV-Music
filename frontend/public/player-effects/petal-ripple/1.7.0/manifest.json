@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "petal-ripple",
+  "version": "1.7.0",
+  "kind": "effect",
+  "label": "一瓣入水",
+  "description": "两岸落樱随风翻面，近瓣掠过眼前，一瓣触水泛起细纹。",
+  "slot": "ambient",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": [],
+  "preview": "./preview.svg",
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "motion", "label": "落瓣与涟漪", "type": "switch", "default": true }
+  ]
+}

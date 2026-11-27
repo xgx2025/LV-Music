@@ -249,8 +249,14 @@ body:has(.listening-player.is-expanded) { overflow: hidden; }
 
 /* Keep the reading surface above every background and ambient renderer, including future packages. */
 .room-lyrics-container { position: relative; isolation: isolate; }
-.room-lyrics-container::before { content: ''; position: absolute; inset: -30px -24px; z-index: -1;
-  background: var(--cover-surface); mask-image: linear-gradient(90deg, transparent, black 42px, black calc(100% - 42px), transparent),
-    linear-gradient(0deg, transparent, black 20%, black 80%, transparent);
+.room-lyrics-container::before { content: ''; position: absolute; inset: -40px -46px; z-index: -1;
+  background: var(--cover-surface); mask-image: linear-gradient(90deg, transparent, #000e 64px, #000d 68%, transparent),
+    linear-gradient(0deg, transparent, black 21%, black 79%, transparent);
   mask-composite: intersect;
   pointer-events: none; }
+@media (max-width: 760px) {
+  .room-lyrics-container::before {
+    mask-image: linear-gradient(90deg, transparent, #000 54px, #000f 72%, transparent),
+      linear-gradient(0deg, transparent, black 17%, black 83%, transparent);
+  }
+}

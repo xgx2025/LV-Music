@@ -47,7 +47,7 @@ node effects/release.mjs publish rain-window-package frontend/public/player-effe
 node effects/release.mjs publish rain-webgl-scene frontend/public/player-effects
 ```
 
-「春樱渡水」1.3.0 使用「樱汀照水」1.3.0。树冠分为后方花团、受光的木质主枝和前方垂花，花穗绕花梗转动，投影裁在枝面内。湖面的倒影引用同一组树冠。「一瓣入水」1.2.1 控制落瓣、贴水阴影及涟漪。两层按媒体时间定位，分别提供动效开关与静态画面。两个构建目录均需为新目录。生产构建后运行 `python -X utf8 effects/tests/spring_blossoms_browser.py --preview canopy` 可导出树冠特写，使用 `--preview landing` 可导出触水特写。
+「春樱渡水」1.7.0 组合「樱汀照水」1.7.0 与「一瓣入水」1.7.0。湖景使用 WebGL 2 加载樱岸底图。片元着色器根据岸线、透视波场和光照方向逐帧绘制折射、浅水光纹和夕照碎光，花冠受光随枝梢轻摆。手机取景保留左岸花枝。环境层用 SVG 在左右两侧绘制远、中、近三层落瓣，并保留左侧触水涟漪。两层随播放、暂停和定位同步，可分别关闭动态。两个构建目录均需为新目录。生产构建后运行 `python -X utf8 effects/tests/spring_blossoms_browser.py --preview drift` 可导出六秒全景动画，也可使用 `--preview canopy` 或 `--preview landing` 导出树冠或触水特写。
 
 ```sh
 node effects/spring-lake/build.mjs spring-lake-package

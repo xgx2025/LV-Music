@@ -85,3 +85,55 @@
 .listening-player.is-expanded[data-theme='light'] .room-mobile-tabs button[aria-pressed='true'] { color: var(--room-accent); }
 @media(max-width: 760px) { .listening-player .room-header .room-settings-toggle { padding-inline: 7px; } }
 @media(prefers-reduced-transparency: reduce) { .listening-player.is-expanded[data-theme='light'] .listening-footer { background: var(--cover-surface); } }
+
+/* Feather the backdrop independently of the lyric text and its focus indicators. */
+.listening-player:has([data-effect="spring-lake"]) .room-lyric-column {
+  --lyric-mist: rgb(28 27 43 / 94%);
+  --room-accent: color-mix(in srgb, var(--cover-accent) 32%, #fff3ee);
+  --cover-lyric: var(--room-accent);
+  --cover-muted: #e7deed;
+  --cover-near: #faf0ff;
+  isolation: isolate;
+}
+.listening-player[data-theme="light"]:has([data-effect="spring-lake"]) .room-lyric-column {
+  --lyric-mist: rgb(255 242 239 / 69%);
+  --room-accent: color-mix(in srgb, var(--cover-accent) 32%, #36232e);
+  --cover-muted: #473740;
+  --cover-near: #392c35;
+}
+.listening-player:has([data-effect="spring-lake"]) .room-lyric-column::before {
+  content: '';
+  position: absolute;
+  inset: -8px -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lyric-mist);
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(90deg, transparent, black 12% 52%, #0009 76%, transparent),
+    linear-gradient(0deg, transparent, #0009 10%, black 24% 78%, #000a 90%, transparent);
+  mask-composite: intersect;
+}
+.listening-player:has([data-effect="spring-lake"]) .room-lyrics-container::before { content: none; }
+/* Extend the mist under long lines only where they leave the central reading area. */
+.listening-player:has([data-effect="spring-lake"]) .lyrics-scroll .lyric-text {
+  position: relative;
+  flex: 0 1 auto;
+  margin-inline-end: auto;
+  isolation: isolate;
+}
+.listening-player:has([data-effect="spring-lake"]) .lyric-text::before {
+  content: '';
+  position: absolute;
+  inset: -6px -16px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 16px;
+  background: linear-gradient(90deg, transparent 34cqw, var(--lyric-mist) 65cqw);
+  filter: blur(7px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .listening-player:has([data-effect="spring-lake"]) .room-lyric-column {
+    background: var(--cover-surface);
+  }
+  .listening-player:has([data-effect="spring-lake"]) :is(.room-lyric-column, .lyric-text)::before { content: none; }
+}
