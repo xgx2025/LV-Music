@@ -38,6 +38,18 @@
       "slot": "ambient"
     },
     {
+      "id": "night-carriage",
+      "version": "1.1.0",
+      "kind": "effect",
+      "label": "暮色车厢",
+      "description": "灯光擦过木桌与黄铜窗沿，窗外的护栏、楼房和远山随列车错身而过。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/night-carriage/1.1.0/manifest.json",
+      "preview": "/player-effects/night-carriage/1.1.0/preview.webp",
+      "slot": "background"
+    },
+    {
       "id": "night-ticket",
       "version": "1.0.0",
       "kind": "effect",
@@ -438,6 +450,20 @@
       "manifest": "/player-effects/tea-window/1.0.0/manifest.json",
       "preview": "/player-effects/tea-window/1.0.0/preview.webp",
       "slot": "background"
+    },
+    {
+      "id": "window-seat",
+      "version": "1.1.0",
+      "kind": "scene",
+      "label": "夜行列车 · 靠窗座",
+      "description": "在靠窗的位置听歌，看远山和亮着灯的住家慢慢退后。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/window-seat/1.1.0/manifest.json",
+      "boundEffects": [
+        "night-carriage"
+      ],
+      "preview": "/player-effects/window-seat/1.1.0/preview.webp"
     }
   ]
 }

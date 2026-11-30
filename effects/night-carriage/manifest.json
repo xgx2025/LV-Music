@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "night-carriage",
+  "version": "1.1.0",
+  "kind": "effect",
+  "label": "暮色车厢",
+  "description": "灯光擦过木桌与黄铜窗沿，窗外的护栏、楼房和远山随列车错身而过。",
+  "slot": "background",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": ["webgl2"],
+  "preview": "./preview.webp",
+  "fallback": { "kind": "image", "src": "./still.webp" },
+  "signals": ["playing", "visible", "trackKey", "position", "seekRevision", "lyricsView", "focused"],
+  "settings": [
+    { "key": "travel", "label": "窗外行进", "type": "switch", "default": true },
+    { "key": "lamplight", "label": "经过灯光", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 }
+  ]
+}

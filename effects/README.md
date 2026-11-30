@@ -59,6 +59,16 @@ node effects/release.mjs publish effects/spring-blossoms frontend/public/player-
 
 发布工具校验清单、入口导出、资源与配方依赖，先就位完整的版本目录，最后原子替换 `catalog.json`。同版内容一致时可重复发布，改动清单、模块或素材后需提升版本号。发布目录使用 `.catalog-update` 协调并发写入。如果发布进程意外退出，确认该目录没有正在执行的发布任务后，可清理残留的 `.catalog-update` 并重试。
 
+「夜行列车 · 靠窗座」由绑定场景 `window-seat` 与 Three.js 背景 `night-carriage` 组成。在 `frontend/` 安装锁定的构建依赖后，从仓库根目录生成两个新包。模块内嵌车厢、远山和住宅纹理，按需随场景下载。封面、歌词和控制台使用播放器原有组件。
+
+```sh
+node effects/night-carriage/build.mjs night-carriage-package window-seat-package
+node effects/release.mjs publish night-carriage-package frontend/public/player-effects
+node effects/release.mjs publish window-seat-package frontend/public/player-effects
+```
+
+生产构建完成后，运行 `python -X utf8 effects/tests/window_seat_browser.py` 可复核正常播放、时间定位、画面降级与歌词可读性。截图与按播放时间采集的动画保存在 `frontend/test-results/night-train/`。
+
 ## 回滚和下架
 
 `allow` 接收静态根目录、作品 ID 以及允许展示的完整版本列表。例如，在已发布 1.0.0 和 1.1.0 后，可以保留两版、回滚、下架或恢复旧版。

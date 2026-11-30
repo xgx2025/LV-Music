@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "window-seat",
+  "version": "1.1.0",
+  "kind": "scene",
+  "composition": "bound",
+  "label": "夜行列车 · 靠窗座",
+  "description": "在靠窗的位置听歌，看远山和亮着灯的住家慢慢退后。",
+  "preview": "./preview.webp",
+  "effects": [{ "id": "night-carriage", "version": "1.1.0", "major": 1, "params": {} }]
+}
