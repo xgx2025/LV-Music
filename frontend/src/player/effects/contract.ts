@@ -7,7 +7,7 @@ export type Setting = SettingBase & (
 );
 interface Identity { id: string; label: string; version: string; schemaVersion: number; hostApiMajor: number }
 export interface Dependency { id: string; version: string; major: number; params: Params }
-export interface Scene extends Identity { kind: 'scene'; effects: Dependency[] }
+export interface Scene extends Identity { kind: 'scene'; composition?: 'bound'; effects: Dependency[] }
 export interface Effect extends Identity {
   kind: 'effect'; slot: Slot; group?: string; signals?: (keyof Signals)[]; settings: Setting[]; requires: string[];
   renderer: {kind:'builtin'; id:string} | {kind:'module'; entry:string};
@@ -15,6 +15,8 @@ export interface Effect extends Identity {
 }
 export type Manifest = Scene | Effect;
 export interface Release extends Identity {
+  boundEffects?: string[];
+  slot?: Slot;
   kind: 'scene' | 'effect'; description: string; manifest: string; preview?: string;
 }
 export interface Signals {
@@ -63,6 +65,7 @@ export function validateManifest(input: unknown): Manifest {
   const m = input as Manifest;
   check(m && validId(m.id) && validVersion(m.version) && typeof m.label === 'string' && m.label.trim() && m.schemaVersion === 1 && m.hostApiMajor === 1, '清单身份或接口版本不受支持');
   if (m.kind === 'scene') {
+    check(m.composition === undefined || m.composition === 'bound', '场景组合方式无效');
     check(Array.isArray(m.effects) && m.effects.every(d => d && validId(d.id) && validVersion(d.version) && d.major === Number(d.version.split('.')[0]) && d.params && typeof d.params === 'object' && !Array.isArray(d.params)), '场景配方无效');
     check(new Set(m.effects.map(d => d.id)).size === m.effects.length, '场景重复引用效果');
   } else {
@@ -91,6 +94,8 @@ export function validateCatalog(input: unknown): Release[] {
   for (const r of snapshot.releases) {
     check(r && validId(r.id) && validVersion(r.version) && ['effect','scene'].includes(r.kind) && typeof r.label === 'string' && typeof r.description === 'string' && Number.isInteger(r.hostApiMajor) && Number.isInteger(r.schemaVersion), '目录条目损坏');
     const dir = directory(r.id,r.version);
+    check(r.boundEffects === undefined || r.kind === 'scene' && Array.isArray(r.boundEffects) &&
+      r.boundEffects.every(validId), '场景绑定目录无效');
     check(r.manifest === dir + 'manifest.json' && (!r.preview || r.preview.startsWith(dir) && assetName('./' + r.preview.slice(dir.length))), '发布地址不受支持');
     check(!versions.has(dir) && (!seen.has(r.id) || seen.get(r.id) === r.kind), '目录标识冲突');
     seen.set(r.id,r.kind); versions.add(dir);

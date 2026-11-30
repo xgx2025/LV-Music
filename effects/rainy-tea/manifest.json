@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "rainy-tea",
+  "version": "1.0.1",
+  "composition": "bound",
+  "kind": "scene",
+  "label": "雨窗暖茶",
+  "description": "坐在雨窗前，看山林隐入晨雾，杯中热茶升起一缕暖气。",
+  "preview": "./preview.webp",
+  "effects": [
+    { "id": "tea-window", "version": "1.0.0", "major": 1, "params": {} }
+  ]
+}

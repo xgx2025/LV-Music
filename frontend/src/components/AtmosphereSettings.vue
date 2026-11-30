@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watchEffect } from 'vue';
+import { computed, nextTick, ref, watch, watchEffect } from 'vue';
 import type { EffectHost } from '../player/effects/host';
 import AppIcon from './AppIcon.vue';
 import EffectAction from './EffectAction.vue';
@@ -7,7 +7,23 @@ import EffectAction from './EffectAction.vue';
 const { host } = defineProps<{ host: EffectHost }>();
 const { prefs, entries, selected, definitions, adjusted, issues, online, busy } = host;
 const scenes = computed(() => entries.value.filter(entry => entry.kind === 'scene'));
-const available = computed(() => entries.value.filter(entry => entry.kind === 'effect' && !selected.value.includes(entry.id)));
+const bound = computed(() => host.recipe.value.composition === 'bound');
+const groups = computed(() => {
+  if (!bound.value) return [{ title: prefs.value.enabled ? '当前搭配' : '已保存的搭配', native: false, ids: selected.value }];
+  const parts = host.recipe.value.effects.map(effect => effect.id);
+  const covers = selected.value.filter(id => !parts.includes(id));
+  return [
+    { title: '场景动效', native: true, ids: parts },
+    ...(covers.length ? [{ title: '已添加的封面装饰', native: false, ids: covers }] : []),
+  ];
+});
+const available = computed(() => entries.value.filter(entry => host.canAdd(entry.id) && !selected.value.includes(entry.id)));
+const libraries = computed(() => [
+  { id: 'cover', title: '添加封面装饰', items: available.value.filter(entry => entry.slot === 'cover') },
+  { id: 'other', title: '更多效果', items: available.value.filter(entry => entry.slot !== 'cover') },
+].filter(group => group.items.length));
+const openLibrary = ref('');
+watch(() => prefs.value.scene, () => { openLibrary.value = ''; });
 const currentScene = computed(() => scenes.value.find(scene => scene.id === prefs.value.scene)?.label ?? host.recipe.value.label);
 const hasBackground = computed(() => selected.value.some(id => definitions.value[id]?.slot === 'background'));
 const effectName = (id: string) => definitions.value[id]?.label ?? entries.value.find(entry => entry.id === id)?.label ?? id;
@@ -58,7 +74,8 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
   feedback.value = (add ? '已添加' : '已移除') + effectName(id);
   await nextTick();
   if (keyboard && (document.activeElement === document.body || document.activeElement === panel.value?.closest('dialog'))) {
-    panel.value?.querySelector<HTMLElement>('[data-effect-action="' + CSS.escape(id) + '"]')?.focus();
+    const target = panel.value?.querySelector<HTMLElement>('[data-effect-action="' + CSS.escape(id) + '"]');
+    (target ?? panel.value?.querySelector<HTMLElement>('.library-toggle') ?? sceneToggle.value)?.focus();
   }
 }
 </script>
@@ -89,50 +106,59 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
       <p v-if="issues[scene.id]" role="status">{{ scene.label }} · {{ issues[scene.id] }}
         <button class="text-action" type="button" @click="chooseScene(scene.id)">重试</button></p>
     </template>
-    <div class="section-title"><h3 id="mix-heading">{{ prefs.enabled ? '当前搭配' : '已保存的搭配' }} <span>{{ selected.length }}</span></h3>
-      <button v-if="adjusted" class="text-action" type="button" @click="host.reset()">恢复场景默认</button>
-    </div>
-    <div class="mix" role="group" aria-labelledby="mix-heading" :class="{ suspended: !prefs.enabled }">
-      <p v-if="!selected.length" class="empty-mix">还没有效果，可从下方添加。</p>
-      <div v-for="id in selected" :key="id" class="item">
-        <div class="effect-row">
-          <span class="state-mark" :class="{ attention: issues[id] }" aria-hidden="true">
-            <AppIcon :name="!prefs.enabled ? 'pause' : issues[id] ? 'info' : 'check'" />
-          </span>
-          <div class="effect-copy"><strong>{{ effectName(id) }}</strong>
-            <small>{{ !prefs.enabled ? '已暂停' : issues[id] ? '需查看' : '已启用' }}<template v-if="definitions[id]"> · {{ slotNames[definitions[id]!.slot] }}</template></small>
-          </div>
-          <EffectAction v-model:hint="hint" :effect-id="id" :effect-name="effectName(id)" kind="remove"
-            :pending="pending === id" @activate="changeEffect(id, false, $event)" /></div>
-        <p v-if="issues[id]" role="status">{{ issues[id] }} <button class="text-action" type="button" @click="host.retry(id)">重试</button></p>
-        <label v-for="s in definitions[id]?.settings" :key="s.key" class="parameter">{{ s.label }}
-          <template v-if="s.type === 'range'"><output>{{ host.values(definitions[id]!)[s.key] }}</output>
-            <input type="range" :aria-label="s.label" :min="s.min" :max="s.max" :step="s.step" :value="host.values(definitions[id]!)[s.key]" :disabled="busy"
-              @input="host.setParam(id, s.key, ($event.target as HTMLInputElement).valueAsNumber)" />
-          </template>
-          <input v-else-if="s.type === 'switch'" type="checkbox" :checked="Boolean(host.values(definitions[id]!)[s.key])" :disabled="busy"
-            @change="host.setParam(id, s.key, ($event.target as HTMLInputElement).checked)" />
-          <select v-else :value="host.values(definitions[id]!)[s.key]" :disabled="busy" @change="host.setParam(id, s.key, ($event.target as HTMLSelectElement).value)">
-            <option v-for="v in s.options" :key="v">{{ v }}</option>
-          </select>
-        </label>
+    <section v-for="(group, index) in groups" :key="group.title" class="settings-section">
+      <div class="section-title"><h3 :id="'mix-heading-' + index">{{ group.title }} <span v-if="!group.native">{{ group.ids.length }}</span></h3>
+        <button v-if="adjusted && index === 0" :disabled="busy" class="text-action" type="button" @click="host.reset()">恢复场景默认</button>
       </div>
-    </div>
-    <div class="section-title"><h3>未启用的效果 <span>{{ available.length }}</span></h3></div>
-    <p v-if="!available.length">当前目录中的效果均已添加。</p>
-    <div v-for="entry in available" :key="entry.id" class="item">
-      <div class="effect-row">
-        <img v-if="entry.preview" class="effect-preview" :src="entry.preview" alt="" loading="lazy" />
-        <div class="effect-copy">
-          <strong>{{ entry.label }}</strong>
-          <p v-if="entry.description">{{ entry.description }}</p>
-          <p v-if="!entry.available">版本不兼容</p>
+      <div class="mix" role="group" :aria-labelledby="'mix-heading-' + index" :class="{ suspended: !prefs.enabled, native: group.native }">
+        <p v-if="!group.ids.length" class="empty-mix">还没有效果，可从下方添加。</p>
+        <div v-for="id in group.ids" :key="id" class="item">
+          <div v-if="!group.native" class="effect-row">
+            <span class="state-mark" :class="{ attention: issues[id] }" aria-hidden="true">
+              <AppIcon :name="!prefs.enabled ? 'pause' : issues[id] ? 'info' : 'check'" />
+            </span>
+            <div class="effect-copy"><strong>{{ effectName(id) }}</strong>
+              <small>{{ !prefs.enabled ? '已暂停' : issues[id] ? '需查看' : '已启用' }}<template v-if="definitions[id]"> · {{ slotNames[definitions[id]!.slot] }}</template></small>
+            </div>
+            <EffectAction v-model:hint="hint" :effect-id="id" :effect-name="effectName(id)" kind="remove"
+              :pending="pending === id" @activate="changeEffect(id, false, $event)" /></div>
+          <p v-if="issues[id]" role="status">{{ effectName(id) }} · {{ issues[id] }} <button class="text-action" type="button" @click="host.retry(id)">重试</button></p>
+          <label v-for="s in definitions[id]?.settings" :key="s.key" class="parameter" :class="{ 'setting-switch': s.type === 'switch' }">{{ s.label }}
+            <template v-if="s.type === 'range'"><output>{{ host.values(definitions[id]!)[s.key] }}</output>
+              <input type="range" :aria-label="s.label" :min="s.min" :max="s.max" :step="s.step" :value="host.values(definitions[id]!)[s.key]" :disabled="busy || !prefs.enabled"
+                @input="host.setParam(id, s.key, ($event.target as HTMLInputElement).valueAsNumber)" />
+            </template>
+            <input v-else-if="s.type === 'switch'" type="checkbox" role="switch" :checked="Boolean(host.values(definitions[id]!)[s.key])" :disabled="busy || !prefs.enabled"
+              @change="host.setParam(id, s.key, ($event.target as HTMLInputElement).checked)" />
+            <select v-else :value="host.values(definitions[id]!)[s.key]" :disabled="busy || !prefs.enabled" @change="host.setParam(id, s.key, ($event.target as HTMLSelectElement).value)">
+              <option v-for="v in s.options" :key="v">{{ v }}</option>
+            </select>
+          </label>
         </div>
-        <EffectAction v-model:hint="hint" :effect-id="entry.id" :effect-name="entry.label"
-          :kind="entry.slot === 'background' && hasBackground ? 'replace' : 'add'"
-          :disabled="!prefs.enabled || !entry.available" :pending="pending === entry.id" @activate="changeEffect(entry.id, true, $event)" />
       </div>
-      <p v-if="issues[entry.id]" role="status">{{ issues[entry.id] }}</p>
+    </section>
+    <div v-for="library in libraries" :key="library.id" class="library">
+      <button class="library-toggle" type="button" :aria-expanded="openLibrary === library.id"
+        :aria-controls="'library-' + library.id" @click="openLibrary = openLibrary === library.id ? '' : library.id">
+        {{ library.title }}
+        <span>{{ library.items.length }} 项 <AppIcon :name="openLibrary === library.id ? 'chevron-up' : 'chevron-down'" /></span>
+      </button>
+      <div v-if="openLibrary === library.id" :id="'library-' + library.id">
+        <div v-for="entry in library.items" :key="entry.id" class="item">
+          <div class="effect-row">
+            <img v-if="entry.preview" class="effect-preview" :src="entry.preview" alt="" loading="lazy" />
+            <div class="effect-copy">
+              <strong>{{ entry.label }}</strong>
+              <p v-if="entry.description">{{ entry.description }}</p>
+              <p v-if="!entry.available">版本不兼容</p>
+            </div>
+            <EffectAction v-model:hint="hint" :effect-id="entry.id" :effect-name="entry.label"
+              :kind="entry.slot === 'background' && hasBackground ? 'replace' : 'add'"
+              :disabled="!prefs.enabled || !entry.available" :pending="pending === entry.id" @activate="changeEffect(entry.id, true, $event)" />
+          </div>
+          <p v-if="issues[entry.id]" role="status">{{ issues[entry.id] }}</p>
+        </div>
+      </div>
     </div>
     <p v-if="online" role="status">{{ online }} <button class="text-action" type="button" @click="host.refresh()">重试</button></p>
     <span class="sr-only" role="status">{{ busy ? '正在准备效果…' : feedback }}</span>
@@ -140,6 +166,14 @@ async function changeEffect(id: string, add: boolean, event: MouseEvent) {
 </template>
 
 <style scoped>
+.library { border-top: 1px solid var(--settings-line); margin-top: 12px; }
+.library-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0; text-align: start; font: inherit; font-weight: 600; color: var(--cover-lyric); border: 0; background: transparent; cursor: pointer; }
+.library-toggle span { display: inline-flex; align-items: center; gap: 8px; color: var(--cover-muted); font-size: 12px; font-weight: 400; }
+.library-toggle .app-icon { width: 12px; height: 12px; font-size: 10px; }
+.library-toggle[aria-expanded="true"] { color: var(--room-accent); }
+.mix.native { border-color: var(--settings-line); background: var(--settings-fill); }
+.native .parameter { margin: 0; min-height: 48px; }
+.native .parameter + .parameter { border-top: 1px solid var(--settings-line); }
 .master { padding-bottom: 8px; }
 .switch-status { margin-left: auto; font-size: 12px; color: var(--cover-near); }
 .atmosphere-settings .scene-summary {

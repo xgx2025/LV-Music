@@ -17,6 +17,29 @@ export function useEffectHost(root: Ref<HTMLElement | undefined>, expanded: Ref<
       description:v && 'description' in v ? v.description as string : ''};
   }));
   const overrides = computed(() => prefs.value.scenes[prefs.value.scene] || emptyOverrides());
+  const sceneOnly = computed(() => new Set([
+    ...releases.value.flatMap(r => r.boundEffects ?? []),
+    ...builtins.flatMap(m => m.kind === 'scene' && m.composition === 'bound' ? m.effects.map(d => d.id) : []),
+  ]));
+  function canAdd(id: string, scene = recipe.value) {
+    const entry = entries.value.find(r => r.id === id);
+    if (!entry || entry.kind !== 'effect') return false;
+    if (scene.effects.some(d => d.id === id)) return scene.composition !== 'bound';
+    return !sceneOnly.value.has(id) && (scene.composition !== 'bound' || entry.slot === 'cover');
+  }
+  function reconcileComposition(scene: Scene, p: Preferences) {
+    const o = p.scenes[p.scene];
+    if (!o || scene.id !== p.scene) return;
+    const rejected = o.added.filter(id => entries.value.some(r => r.id === id) && !canAdd(id, scene));
+    const replacedBackground = rejected.some(id => entries.value.find(r => r.id === id)?.slot === 'background');
+    o.added = o.added.filter(id => !rejected.includes(id));
+    for (const id of rejected) delete o.params[id];
+    o.removed = o.removed.filter(id => {
+      const part = scene.effects.some(d => d.id === id);
+      return !(part && (scene.composition === 'bound' ||
+        replacedBackground && entries.value.find(r => r.id === id)?.slot === 'background'));
+    });
+  }
   const adjusted = computed(() => overrides.value.added.length + overrides.value.removed.length + Object.keys(overrides.value.params).length > 0);
   const layers = new Map<string,Layer>();
   const clock = new FrameClock();
@@ -52,7 +75,9 @@ export function useEffectHost(root: Ref<HTMLElement | undefined>, expanded: Ref<
       let scene: Scene;
       try {
         // Keep the mounted recipe pinned until a new activation or a confirmed withdrawal.
-        const running = layers.size && recipe.value.id === p.scene && strictId !== p.scene && exists(p.scene);
+        const newlyBound = recipe.value.composition !== 'bound' &&
+          choose(releases.value, p.scene)?.boundEffects !== undefined;
+        const running = layers.size && !newlyBound && recipe.value.id === p.scene && strictId !== p.scene && exists(p.scene);
         const m = running ? recipe.value : await manifest(p.scene,releases.value,op.signal);
         check(m.kind === 'scene','场景类型无效'); scene = m;
       } catch (e) {
@@ -61,6 +86,7 @@ export function useEffectHost(root: Ref<HTMLElement | undefined>, expanded: Ref<
         if (confirmed && !exists(p.scene)) p.scene = original.id;
         scene = original;
       }
+      reconcileComposition(scene,p);
       const ids = names(scene,p);
       // A re-enabled recipe effect wins over an earlier manual replacement.
       if (strictId && ids.includes(strictId)) ids.push(...ids.splice(ids.indexOf(strictId),1));
@@ -154,13 +180,19 @@ export function useEffectHost(root: Ref<HTMLElement | undefined>, expanded: Ref<
   }
   function changeScene(id:string) { const p = structuredClone(prefs.value); p.scene = id; return apply(p,id); }
   function enable(id:string) {
+    if (!canAdd(id)) return Promise.resolve();
     const p = structuredClone(prefs.value);
     const o = p.scenes[p.scene] ??= emptyOverrides();
     o.removed = o.removed.filter(key => key !== id);
     if (!recipe.value.effects.some(d => d.id === id) && !o.added.includes(id)) o.added.push(id);
     return apply(p,id);
   }
-  function disable(id:string) { const p = structuredClone(prefs.value); forget(p,recipe.value,id); return apply(p); }
+  function disable(id:string) {
+    if (recipe.value.composition === 'bound' && recipe.value.effects.some(d => d.id === id)) return Promise.resolve();
+    const p = structuredClone(prefs.value);
+    forget(p,recipe.value,id);
+    return apply(p);
+  }
   function reset() { const p = structuredClone(prefs.value); delete p.scenes[p.scene]; return apply(p,p.scene); }
   function toggle() { const p = structuredClone(prefs.value); p.enabled = !p.enabled; return apply(p); }
   function setParam(id:string,key:string,value:Params[string]) {
@@ -179,6 +211,6 @@ export function useEffectHost(root: Ref<HTMLElement | undefined>, expanded: Ref<
   watch(signals,s => { for (const layer of layers.values()) layer.update(s,values(layer.effect)); });
   onScopeDispose(() => { discovery?.abort(); clear(); });
   void refresh();
-  return {prefs,recipe,entries,selected,definitions,adjusted,issues,busy,online,values,refresh,changeScene,enable,disable,reset,toggle,setParam,retry:(id:string)=>apply(undefined,undefined,id)};
+  return {prefs,recipe,entries,selected,definitions,adjusted,issues,busy,online,values,canAdd,refresh,changeScene,enable,disable,reset,toggle,setParam,retry:(id:string)=>apply(undefined,undefined,id)};
 }
 export type EffectHost = ReturnType<typeof useEffectHost>;

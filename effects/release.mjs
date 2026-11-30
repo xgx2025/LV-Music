@@ -30,6 +30,7 @@ function releaseInfo(m) {
   const { id, version, kind, label, description, hostApiMajor, schemaVersion } = m;
   const dir = directory(id, version);
   return { id, version, kind, label, description, hostApiMajor, schemaVersion, manifest: dir + 'manifest.json',
+    ...(m.composition === 'bound' && {boundEffects: m.effects.map(effect => effect.id)}),
     ...(m.preview && {preview: dir + m.preview.slice(2)}), ...(m.slot && {slot: m.slot}) };
 }
 

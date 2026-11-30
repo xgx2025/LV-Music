@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useEffectHost } from '../src/player/effects/host';
 import { cachedCatalog, refreshCatalog } from '../src/player/effects/library';
 import published from '../public/player-effects/catalog.json';
+import teaScene from '../../effects/rainy-tea/manifest.json';
+import teaWindow from '../../effects/tea-window/manifest.json';
 import { preferenceKey, restorePreferences } from '../src/player/effects/preferences';
 import type { Effect, Signals } from '../src/player/effects/contract';
 
@@ -27,6 +29,38 @@ beforeEach(() => {
   prepare.mockReset().mockImplementation(async e=>layer(e));
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it('恢复绑定场景的原配组件，隔离专属效果并按场景保存参数', async () => {
+  const scenes = {
+    'rainy-tea': { added: ['city', 'rainfall'], removed: ['tea-window'], params: { 'tea-window': { steam: false } } },
+    print: { added: ['tea-window'], removed: ['contour'], params: {} },
+  };
+  stored.set(preferenceKey, JSON.stringify({ version: 1, enabled: true, scene: 'rainy-tea', scenes }));
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url.endsWith('catalog.json')) return Response.json(published);
+    if (url.includes('/rainy-tea/')) return Response.json(teaScene);
+    if (url.includes('/tea-window/')) return Response.json(teaWindow);
+    throw Error('意外请求 ' + url);
+  }));
+  const { host, expanded, life } = scope();
+  expanded.value = true;
+  await vi.waitFor(() => expect(host.selected.value).toEqual(['tea-window']));
+  expect(host.values(host.definitions.value['tea-window']!).steam).toBe(false);
+  expect(host.canAdd('glass-refraction')).toBe(true);
+  await host.disable('tea-window');
+  await host.enable('city');
+  expect(host.selected.value).toEqual(['tea-window']);
+  await host.changeScene('print');
+  expect(host.selected.value).toEqual(['contour', 'groove']);
+  expect(host.canAdd('petal-ripple')).toBe(false);
+  await host.enable('tea-window');
+  expect(host.selected.value).toEqual(['contour', 'groove']);
+  await host.changeScene('rainy-tea');
+  expect(host.values(host.definitions.value['tea-window']!).steam).toBe(false);
+  await host.reset();
+  expect(host.values(host.definitions.value['tea-window']!).steam).toBe(true);
+  life.stop();
+});
 
 it('重开设置从同源静态文件读取完整快照，损坏的响应保留上次目录', async () => {
   const fetchFile = vi.mocked(fetch);

@@ -157,6 +157,31 @@
       "slot": "background"
     },
     {
+      "id": "rainy-tea",
+      "version": "1.0.0",
+      "kind": "scene",
+      "label": "雨窗暖茶",
+      "description": "坐在雨窗前，看山林隐入晨雾，杯中热茶升起一缕暖气。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/rainy-tea/1.0.0/manifest.json",
+      "preview": "/player-effects/rainy-tea/1.0.0/preview.webp"
+    },
+    {
+      "id": "rainy-tea",
+      "version": "1.0.1",
+      "kind": "scene",
+      "label": "雨窗暖茶",
+      "description": "坐在雨窗前，看山林隐入晨雾，杯中热茶升起一缕暖气。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/rainy-tea/1.0.1/manifest.json",
+      "boundEffects": [
+        "tea-window"
+      ],
+      "preview": "/player-effects/rainy-tea/1.0.1/preview.webp"
+    },
+    {
       "id": "sleeve-otter",
       "version": "1.0.0",
       "kind": "effect",
@@ -280,6 +305,21 @@
       "preview": "/player-effects/spring-blossoms/1.7.0/preview.webp"
     },
     {
+      "id": "spring-blossoms",
+      "version": "1.7.1",
+      "kind": "scene",
+      "label": "春樱渡水",
+      "description": "近枝映着粉金天光，远近落樱飘过两岸，湖面留下细细的波纹。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/spring-blossoms/1.7.1/manifest.json",
+      "boundEffects": [
+        "spring-lake",
+        "petal-ripple"
+      ],
+      "preview": "/player-effects/spring-blossoms/1.7.1/preview.webp"
+    },
+    {
       "id": "spring-lake",
       "version": "1.0.0",
       "kind": "effect",
@@ -386,6 +426,18 @@
       "manifest": "/player-effects/tape-counter/1.0.0/manifest.json",
       "preview": "/player-effects/tape-counter/1.0.0/preview.webp",
       "slot": "cover"
+    },
+    {
+      "id": "tea-window",
+      "version": "1.0.0",
+      "kind": "effect",
+      "label": "晨雨茶窗",
+      "description": "雨珠沿玻璃合流，热气从琥珀色茶汤上方缓缓散开。",
+      "hostApiMajor": 1,
+      "schemaVersion": 1,
+      "manifest": "/player-effects/tea-window/1.0.0/manifest.json",
+      "preview": "/player-effects/tea-window/1.0.0/preview.webp",
+      "slot": "background"
     }
   ]
 }

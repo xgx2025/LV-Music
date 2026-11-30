@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "hostApiMajor": 1,
+  "id": "tea-window",
+  "version": "1.0.0",
+  "kind": "effect",
+  "slot": "background",
+  "label": "晨雨茶窗",
+  "description": "雨珠沿玻璃合流，热气从琥珀色茶汤上方缓缓散开。",
+  "renderer": { "kind": "module", "entry": "./renderer.mjs" },
+  "requires": ["webgl2"],
+  "fallback": { "kind": "image", "src": "./still.svg" },
+  "preview": "./preview.webp",
+  "signals": ["playing", "visible", "position", "trackKey", "seekRevision", "focused"],
+  "settings": [
+    { "key": "rain", "label": "窗面流珠", "type": "switch", "default": true },
+    { "key": "steam", "label": "杯口热气", "type": "switch", "default": true }
+  ]
+}
